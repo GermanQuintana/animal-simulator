@@ -132,37 +132,38 @@
 
   // ---------- vista por especie ----------
   const viewSp = $('atlasSpecies');
-  let curSp = 'dog';
+  let curSp = 'dog', curTab = 'vista';
   function renderSpecies() {
     const sp = S[curSp];
     viewSp.style.setProperty('--sp', sp.color);
     const nav = ORDER.map(id => `<button type="button" role="tab" data-sp="${id}" aria-selected="${id === curSp}" style="--sp:${S[id].color}">${S[id].name}</button>`).join('');
-    const cols = SENSES.map(([k, label]) => {
-      const s = sp.senses[k];
-      return `<article class="sense-col">
-        <h4 class="sense-kicker">${label}</h4>
-        <h3>${s.title}</h3>
-        ${s.body.map(p => `<p>${p}</p>`).join('')}
-        ${s.figure === 'heatTrail' ? heatTrailSVG() : ''}
-        <aside class="behaviour"><h5>Qué cambia en su conducta</h5><p>${s.behaviour}</p></aside>
-      </article>`;
-    }).join('');
+    const tabs = SENSES.map(([k, label]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === curTab}">${label}<span>${sp.senses[k].title}</span></button>`).join('');
+    const se = sp.senses[curTab];
     viewSp.innerHTML = `
       <div class="sp-nav" role="tablist" aria-label="Especie">${nav}</div>
-      <div class="sp-head" style="--sp:${sp.color}">
-        <div class="sp-title">
+      <div class="ficha">
+        <div class="ficha-left">
           <h3 class="sp-name">${sp.name}</h3>
-          <p class="sp-latin"><i>${sp.latin}</i></p>
+          <p class="sp-latin"><i>${sp.latin}</i>. ${sp.vision.type}</p>
           <p class="sp-summary">${sp.summary}</p>
           <a class="btn btn-ghost" href="#laboratorio" data-try="${sp.id}">Ver una foto como ${['snake', 'bee'].includes(sp.id) ? 'una' : 'un'} ${sp.name.toLowerCase()}</a>
+          <div class="sp-figure">
+            ${spectrumSVG(curSp, { w: 420, h: 150 })}
+            <p class="fig-note">Sensibilidad de sus fotorreceptores (color) frente a los humanos (gris).</p>
+          </div>
         </div>
-        <div class="sp-figure">
-          ${spectrumSVG(curSp)}
-          <p class="fig-note">Sensibilidad de sus fotorreceptores (color) frente a los humanos (gris). ${sp.vision.type}.</p>
+        <div class="ficha-right">
+          <div class="sense-tabs" role="tablist" aria-label="Sentido">${tabs}</div>
+          <article class="sense-pane" role="tabpanel">
+            <h4>${se.title}</h4>
+            ${se.body.map(p => `<p>${p}</p>`).join('')}
+            ${se.figure === 'heatTrail' ? heatTrailSVG() : ''}
+            <aside class="behaviour"><h5>Qué cambia en su conducta</h5><p>${se.behaviour}</p></aside>
+          </article>
         </div>
-      </div>
-      <div class="sense-cols">${cols}</div>`;
+      </div>`;
     viewSp.querySelectorAll('.sp-nav button').forEach(b => b.addEventListener('click', () => { curSp = b.dataset.sp; renderSpecies(); }));
+    viewSp.querySelectorAll('.sense-tabs button').forEach(b => b.addEventListener('click', () => { curTab = b.dataset.tab; renderSpecies(); viewSp.querySelector(`[data-tab="${curTab}"]`).focus(); }));
     viewSp.querySelector('[data-try]').addEventListener('click', () => W.lab && W.lab.setSpecies(curSp));
   }
 

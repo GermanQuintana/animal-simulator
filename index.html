@@ -172,14 +172,15 @@
 
   <!-- ============ ATLAS ============ -->
   <section class="atlas" id="atlas" aria-labelledby="atlasTitle">
-    <div class="section-head">
-      <h2 id="atlasTitle">Atlas sensorial</h2>
+    <div class="section-head atlas-head">
+      <div>
+        <h2 id="atlasTitle">Atlas sensorial</h2>
+        <div class="atlas-switch" role="tablist" aria-label="Organizar el atlas">
+          <button role="tab" aria-selected="true" data-view="species" id="viewSpecies">Por especie</button>
+          <button role="tab" aria-selected="false" data-view="sense" id="viewSense">Por sentido</button>
+        </div>
+      </div>
       <p>Cada especie vive en su propio mundo perceptivo, lo que Jakob von Uexküll llamó <i>Umwelt</i>. Recórrelo por animal o compara un sentido entre todos.</p>
-    </div>
-
-    <div class="atlas-switch" role="tablist" aria-label="Organizar el atlas">
-      <button role="tab" aria-selected="true" data-view="species" id="viewSpecies">Por especie</button>
-      <button role="tab" aria-selected="false" data-view="sense" id="viewSense">Por sentido</button>
     </div>
 
     <div id="atlasSpecies" class="atlas-view"></div>
