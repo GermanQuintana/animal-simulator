@@ -1,0 +1,333 @@
+/* WAIRUA · datos sensoriales por especie
+   Valores orientativos tomados de la literatura citada en SOURCES.
+   Varían según raza, individuo, edad y método de medida. */
+window.WAIRUA = window.WAIRUA || {};
+
+WAIRUA.SPECIES = {
+  human: {
+    id: 'human', name: 'Humano', latin: 'Homo sapiens',
+    color: '#e6e1d8',
+    vision: {
+      cones: [420, 530, 560], coneLabels: ['S', 'M', 'L'],
+      type: 'Tricrómata', acuity: 60, fov: 190, binocular: 120, flicker: 60,
+      lowLight: 1
+    },
+    hearing: { min: 20, max: 20000 },
+    smell: { orGenes: 396, epithelium: 10 },
+  },
+
+  dog: {
+    id: 'dog', name: 'Perro', latin: 'Canis lupus familiaris',
+    color: '#c9cf4a',
+    vision: {
+      cones: [429, 555], coneLabels: ['S', 'L'],
+      type: 'Dicrómata', acuity: 11.6, fov: 250, binocular: 60, flicker: 75,
+      lowLight: 3
+    },
+    hearing: { min: 67, max: 45000 },
+    smell: { orGenes: 811, epithelium: 170 },
+    summary: 'Ve el mundo en azules y amarillos, con menos detalle que nosotros pero mucha más sensibilidad al movimiento y a la penumbra. Oye ultrasonidos y lee el aire como un mapa en el tiempo.',
+    sim: { matrix: 'deutan', sat: 0.85, acuity: 11.6, night: 0.35, streak: 0.6, fovMode: 'wide' },
+    senses: {
+      vista: {
+        title: 'Dos conos, un mundo azul y amarillo',
+        body: [
+          'La retina del perro tiene dos tipos de cono, con picos cerca de 429 nm y 555 nm. Distingue bien el azul del amarillo, pero rojos, naranjas y verdes se le funden en tonos amarillentos o grisáceos, de forma parecida a una persona con deuteranopía.',
+          'Su agudeza ronda los 11 ciclos por grado: un perro necesita estar a unos 6 metros para ver lo que nosotros distinguimos a 22. A cambio, la proporción de bastones y el tapetum lucidum le dan una sensibilidad a la penumbra muy superior y una gran detección del movimiento.',
+          'Muchas razas tienen una «estría visual», una banda horizontal de alta densidad de células ganglionares que favorece explorar el horizonte.'
+        ],
+        behaviour: 'Una pelota roja sobre césped es casi invisible para él: la encuentra con el olfato y el movimiento, no por el color. Los juguetes azules o amarillos contrastan mucho más.'
+      },
+      oido: {
+        title: 'Hasta 45 kHz',
+        body: [
+          'El perro oye aproximadamente entre 67 Hz y 45 kHz, frente a los 20 Hz a 20 kHz humanos. Capta ultrasonidos de roedores, silbatos y algunos aparatos electrónicos.',
+          'Sus pabellones auriculares, con más de una docena de músculos, se orientan para localizar la fuente del sonido.'
+        ],
+        behaviour: 'Petardos, alarmas o pitidos agudos que a nosotros nos parecen leves pueden ser muy intensos para él. Es un desencadenante frecuente de miedo y fobias a ruidos.'
+      },
+      olfato: {
+        title: 'Leer el tiempo en el aire',
+        body: [
+          'Tiene alrededor de 800 genes funcionales de receptores olfativos (el humano, unos 400) y un epitelio olfativo que puede superar los 150 cm². Cada fosa nasal muestrea el aire por separado, lo que le permite orientarse hacia la fuente.',
+          'Al olfatear, parte del aire se desvía a la zona olfativa sin salir con la espiración, y la exhalación se expulsa por las hendiduras laterales de la trufa.',
+          'El órgano vomeronasal capta señales químicas sociales.'
+        ],
+        behaviour: 'Un paseo con tiempo para olfatear es enriquecimiento mental, no un capricho. Un rastro le dice quién pasó, en qué estado y hace cuánto.'
+      }
+    }
+  },
+
+  cat: {
+    id: 'cat', name: 'Gato', latin: 'Felis catus',
+    color: '#7fb6a4',
+    vision: {
+      cones: [450, 556], coneLabels: ['S', 'L'],
+      type: 'Dicrómata (predominio de bastones)', acuity: 8, fov: 200, binocular: 140, flicker: null,
+      lowLight: 6
+    },
+    hearing: { min: 48, max: 85000 },
+    smell: { orGenes: 677, epithelium: 20 },
+    summary: 'Un cazador crepuscular: necesita unas seis veces menos luz que nosotros, ve colores apagados y desenfoca de cerca. Oye los ultrasonidos de un ratón y lee el entorno con los bigotes.',
+    sim: { matrix: 'deutan', sat: 0.55, acuity: 8, night: 0.6, streak: 0.4, fovMode: 'wide', nearBlur: true },
+    senses: {
+      vista: {
+        title: 'Hecho para la penumbra',
+        body: [
+          'La retina felina está dominada por bastones y tiene un tapetum lucidum muy reflectante. Su umbral de detección de luz es aproximadamente seis veces más bajo que el nuestro.',
+          'Tiene conos con picos cerca de 450 y 555 nm, pero pocos: percibe los colores muy desaturados. Su agudeza es baja (unos 6 a 9 ciclos por grado) y le cuesta enfocar objetos a menos de 25 o 30 cm.',
+          'La pupila en hendidura vertical regula con gran precisión la entrada de luz y ayuda a estimar distancias en emboscada.'
+        ],
+        behaviour: 'De cerca usa las vibrisas más que la vista: por eso a veces «no ve» la comida que tiene justo delante del hocico. Un comedero ancho y poco profundo evita que los bigotes rocen los bordes.'
+      },
+      oido: {
+        title: 'Hasta 85 kHz',
+        body: [
+          'Es uno de los mamíferos con rango auditivo más amplio: de unos 48 Hz a 85 kHz. Le permite oír las vocalizaciones ultrasónicas de los roedores.',
+          'Cada oreja gira de forma independiente, gracias a una treintena de músculos.'
+        ],
+        behaviour: 'Ultrasonidos de ahuyentadores, cargadores o algunos electrodomésticos pueden ser una fuente invisible de estrés en casa.'
+      },
+      olfato: {
+        title: 'Química social',
+        body: [
+          'Posee unos 680 genes funcionales de receptores olfativos y un órgano vomeronasal muy desarrollado, que explora con la mueca de flehmen (boca entreabierta, labio superior retraído).',
+          'Marca su territorio con feromonas faciales, interdigitales y con la orina.'
+        ],
+        behaviour: 'Cambiar de golpe olores del hogar (limpiadores, muebles nuevos) puede borrar su mapa químico. Las feromonas faciales sintéticas se basan en este canal.'
+      }
+    }
+  },
+
+  bird: {
+    id: 'bird', name: 'Ave', latin: 'Columba livia y paseriformes',
+    color: '#9a7fd6',
+    vision: {
+      cones: [370, 445, 508, 565], coneLabels: ['UV', 'S', 'M', 'L'],
+      type: 'Tetracrómata con ultravioleta', acuity: 18, fov: 340, binocular: 25, flicker: 100,
+      lowLight: 0.8
+    },
+    hearing: { min: 200, max: 10000 },
+    smell: { orGenes: null, epithelium: null },
+    summary: 'Cuatro tipos de cono, uno sensible al ultravioleta, y gotas de aceite que afinan cada color. Ve patrones en plumas y flores que para nosotros no existen, y percibe parpadeos donde vemos luz continua.',
+    sim: { matrix: 'none', sat: 1.35, acuity: 18, night: 0, streak: 0, fovMode: 'panoramic', uv: true },
+    senses: {
+      vista: {
+        title: 'Un color que no tiene nombre',
+        body: [
+          'La mayoría de las aves diurnas tienen cuatro conos de visión cromática, uno de ellos sensible al violeta o ultravioleta (pico entre 360 y 420 nm según la especie). Cada cono lleva una gota de aceite coloreada que estrecha su sensibilidad y mejora la discriminación de colores.',
+          'Muchas plumas reflejan ultravioleta. En el herrerillo común, los estorninos o muchos loros, machos y hembras que nos parecen idénticos son claramente distintos para ellos, y lo usan para elegir pareja. No es infrarrojo: las aves no ven el calor.',
+          'Su resolución temporal es alta: palomas y otras aves detectan parpadeos por encima de 100 Hz. Las rapaces alcanzan agudezas de más de 100 ciclos por grado.'
+        ],
+        behaviour: 'En aves de compañía, la iluminación sin componente UV empobrece su mundo visual y su comunicación. Algunos fluorescentes antiguos parpadean de forma visible para ellas.'
+      },
+      oido: {
+        title: 'Afinadas para el canto',
+        body: [
+          'Su rango útil suele ir de unos 200 Hz a 8 o 10 kHz, con máxima sensibilidad entre 1 y 4 kHz, la zona del canto. Pocas superan los 12 kHz.',
+          'Su resolución temporal auditiva es excelente: distinguen detalles de un canto que a nosotros nos suenan como una nota continua. Las palomas, además, detectan infrasonidos.'
+        ],
+        behaviour: 'Ruidos domésticos de banda media, como aspiradoras o televisores, caen justo en su zona más sensible.'
+      },
+      olfato: {
+        title: 'Más olfato del que se creía',
+        body: [
+          'Durante mucho tiempo se pensó que las aves apenas olían. Hoy se sabe que buitres, kiwis, procelariformes y palomas usan el olfato para buscar alimento, reconocer congéneres y orientarse.',
+          'La importancia del olfato varía mucho entre especies.'
+        ],
+        behaviour: 'Aerosoles, humos y teflón sobrecalentado son peligrosos más por su sistema respiratorio, muy eficiente, que por el olor.'
+      }
+    }
+  },
+
+  fish: {
+    id: 'fish', name: 'Pez', latin: 'Carassius auratus (pez dorado)',
+    color: '#4fa6b8',
+    vision: {
+      cones: [356, 447, 537, 623], coneLabels: ['UV', 'S', 'M', 'L'],
+      type: 'Tetracrómata (en agua que filtra la luz)', acuity: 3, fov: 300, binocular: 30, flicker: null,
+      lowLight: 1.5
+    },
+    hearing: { min: 30, max: 3000 },
+    smell: { orGenes: 154, epithelium: null },
+    summary: 'El pez dorado tiene cuatro conos, incluido el ultravioleta, pero vive en un medio que se come el rojo a pocos metros. Mira hacia arriba a través de una ventana circular y siente el agua con la línea lateral.',
+    sim: { matrix: 'none', sat: 1.1, acuity: 3, night: 0, streak: 0, fovMode: 'snell', water: true },
+    senses: {
+      vista: {
+        title: 'La ventana de Snell',
+        body: [
+          'El pez dorado es tetracrómata, con conos UV, azul, verde y rojo. Pero el agua absorbe primero el rojo: a unos pocos metros de profundidad, el mundo es azul verdoso.',
+          'Al mirar hacia la superficie, todo el exterior se comprime en un círculo de unos 97° (la ventana de Snell). Fuera de él, la superficie actúa como espejo.',
+          'Su agudeza es baja comparada con la nuestra; la información visual se complementa con la línea lateral.'
+        ],
+        behaviour: 'En un acuario, una persona que se acerca de golpe aparece en el borde de esa ventana distorsionada. Movimientos lentos reducen el sobresalto.'
+      },
+      oido: {
+        title: 'Oír con la vejiga natatoria',
+        body: [
+          'El pez dorado oye aproximadamente de 30 Hz a 3 kHz. Los huesecillos de Weber conectan la vejiga natatoria con el oído interno y amplifican las vibraciones.',
+          'La línea lateral detecta desplazamientos de agua y vibraciones de baja frecuencia a corta distancia: un sentido del tacto a distancia.'
+        ],
+        behaviour: 'Golpear el cristal del acuario es para ellos una onda de presión intensa. Filtros y bombas ruidosas son una fuente de estrés continuo.'
+      },
+      olfato: {
+        title: 'Química disuelta',
+        body: [
+          'Los peces huelen sustancias disueltas a través de las narinas, sin conexión con la respiración. Detectan aminoácidos, feromonas y señales de alarma.',
+          'Muchas especies liberan una «sustancia de alarma» cuando se lesiona la piel, que provoca huida en sus congéneres.'
+        ],
+        behaviour: 'Cambios bruscos de agua o restos de productos químicos alteran su comunicación química.'
+      }
+    }
+  },
+
+  horse: {
+    id: 'horse', name: 'Caballo', latin: 'Equus caballus',
+    color: '#c79a63',
+    vision: {
+      cones: [428, 539], coneLabels: ['S', 'L'],
+      type: 'Dicrómata', acuity: 23, fov: 350, binocular: 65, flicker: null,
+      lowLight: 2
+    },
+    hearing: { min: 55, max: 33500 },
+    smell: { orGenes: 1066, epithelium: null },
+    summary: 'Ojos laterales que cubren casi 350°, con dos zonas ciegas: justo delante de la cara y detrás. Dicrómata como el perro, oye ultrasonidos y tiene el mayor repertorio de genes olfativos de los mamíferos estudiados.',
+    sim: { matrix: 'protan', sat: 0.85, acuity: 23, night: 0.25, streak: 0.7, fovMode: 'horse' },
+    senses: {
+      vista: {
+        title: 'Casi 360° con dos puntos ciegos',
+        body: [
+          'Con ojos laterales, el caballo abarca cerca de 350°, con un campo binocular frontal de unos 65°. Tiene un punto ciego delante y debajo del hocico y otro justo detrás.',
+          'Es dicrómata, con conos cerca de 428 y 539 nm: distingue azules y amarillos, pero confunde rojos y verdes. Su agudeza ronda 23 ciclos por grado, mejor que la del perro y el gato.',
+          'Una estría visual horizontal le permite vigilar el horizonte sin mover la cabeza.'
+        ],
+        behaviour: 'Acercarse por detrás o aparecer de pronto en su punto ciego frontal explica muchos sobresaltos. Mejor aproximarse en diagonal, a la altura del hombro, y hablarle.'
+      },
+      oido: {
+        title: 'Orejas como antenas',
+        body: [
+          'Oye aproximadamente de 55 Hz a 33,5 kHz. Cada oreja rota unos 180° de forma independiente.',
+          'La posición de las orejas es uno de los indicadores más fiables de su estado emocional.'
+        ],
+        behaviour: 'Ruidos agudos repentinos (bolsas, máquinas) que el jinete apenas registra pueden desencadenar la respuesta de huida de una especie presa.'
+      },
+      olfato: {
+        title: 'El repertorio más grande',
+        body: [
+          'Con unos 1.066 genes funcionales de receptores olfativos, el caballo supera al perro en número de genes, aunque eso no implica directamente más sensibilidad.',
+          'Usa el flehmen para llevar olores al órgano vomeronasal, sobre todo en contextos sociales y reproductivos.'
+        ],
+        behaviour: 'Olfatear un objeto nuevo antes de aceptarlo es parte de su evaluación de riesgo. Permitirlo reduce reacciones de miedo.'
+      }
+    }
+  },
+
+  snake: {
+    id: 'snake', name: 'Serpiente', latin: 'Crotalinae, Pythonidae y Boidae',
+    color: '#d0643f',
+    vision: {
+      cones: [360, 550], coneLabels: ['UV', 'L'],
+      type: 'Dicrómata con UV, más un «ojo» térmico', acuity: 4, fov: null, binocular: null, flicker: null,
+      lowLight: 2
+    },
+    hearing: { min: 50, max: 1000 },
+    smell: { orGenes: null, epithelium: null },
+    summary: 'Víboras de foseta, pitones y boas añaden a su vista un segundo sentido de imagen: detectan el infrarrojo térmico que emite un cuerpo caliente. Huelen con la lengua y oyen sobre todo las vibraciones del suelo.',
+    sim: { matrix: 'deutan', sat: 0.6, acuity: 4, night: 0.3, streak: 0, fovMode: 'normal', mode: 'thermal' },
+    senses: {
+      vista: {
+        title: 'Ver el calor',
+        body: [
+          'Las víboras de foseta (como las de cascabel) tienen entre el ojo y la nariz una foseta loreal con una membrana muy fina que detecta radiación infrarroja de onda larga, la que emite un cuerpo caliente. Pitones y boas tienen fosetas labiales con la misma función.',
+          'La información térmica llega al techo óptico y se superpone con la visual: una presa caliente destaca sobre un fondo frío incluso en total oscuridad. Su resolución es baja, como una imagen térmica desenfocada.',
+          'Su visión de colores suele ser dicromática, y muchas especies tienen sensibilidad al ultravioleta.'
+        ],
+        behaviour: 'En terrarios, las fuentes de calor puntuales y las manos calientes son estímulos muy llamativos. Un calentador mal colocado puede provocar ataques al cristal o a objetos.'
+      },
+      oido: {
+        title: 'Oír a través de la mandíbula',
+        body: [
+          'No tienen oído externo ni tímpano. Detectan sobre todo vibraciones del suelo, que la mandíbula transmite al oído interno, y sonidos de baja frecuencia, aproximadamente de 50 Hz a 1 kHz, con máxima sensibilidad por debajo de 200 Hz.'
+        ],
+        behaviour: 'Pisadas y golpes cerca del terrario les llegan con más intensidad que una voz.'
+      },
+      olfato: {
+        title: 'Oler con la lengua',
+        body: [
+          'La lengua bífida recoge partículas del aire y del suelo y las lleva al órgano vomeronasal (de Jacobson). Comparar lo que capta cada punta les ayuda a seguir un rastro en la dirección correcta.',
+          'El olfato y el vomeronasal guían la caza, el reconocimiento de pareja y la orientación.'
+        ],
+        behaviour: 'Un aumento del lengüeteo indica exploración o alerta. Olores de presa en las manos pueden desencadenar una respuesta de alimentación.'
+      }
+    }
+  },
+
+  bee: {
+    id: 'bee', name: 'Abeja', latin: 'Apis mellifera',
+    color: '#e3b23c',
+    vision: {
+      cones: [344, 436, 544], coneLabels: ['UV', 'S', 'M'],
+      type: 'Tricrómata con UV, sin receptor para el rojo', acuity: 0.5, fov: 300, binocular: null, flicker: 200,
+      lowLight: 0.5
+    },
+    hearing: { min: 100, max: 1000 },
+    smell: { orGenes: 163, epithelium: null },
+    summary: 'Ve ultravioleta, azul y verde, pero no el rojo. Sus ojos compuestos forman una imagen en mosaico de muy baja resolución y altísima velocidad. Huele y «oye» con las antenas.',
+    sim: { matrix: 'none', sat: 1, acuity: 3, night: 0, streak: 0, fovMode: 'normal', mode: 'bee', hex: true, uv: true },
+    senses: {
+      vista: {
+        title: 'Flores con pistas de aterrizaje',
+        body: [
+          'La abeja melífera tiene tres fotorreceptores con picos cerca de 344 nm (UV), 436 nm (azul) y 544 nm (verde). Su espectro visible está desplazado respecto al nuestro: ve el ultravioleta pero el rojo puro le parece oscuro.',
+          'Muchas flores tienen «guías de néctar» que solo se ven en UV: patrones que señalan el centro de la flor.',
+          'Cada ojo compuesto tiene unos 5.000 omatidios. Su agudeza es unas 100 veces menor que la nuestra, pero detecta parpadeos por encima de 200 Hz.'
+        ],
+        behaviour: 'En la simulación, el rojo se apaga y el ultravioleta estimado se muestra en magenta. Es una traducción para ojos humanos: nadie sabe qué «color» experimenta una abeja con el UV.'
+      },
+      oido: {
+        title: 'Antenas que sienten el aire',
+        body: [
+          'No tienen oídos como los nuestros. El órgano de Johnston, en la base de las antenas, detecta el movimiento de las partículas de aire a corta distancia, de unos cientos de hercios, como los sonidos de la danza.',
+          'Las vibraciones del panal transmiten mensajes por el sustrato.'
+        ],
+        behaviour: 'Golpes y vibraciones de la colmena alteran su comunicación más que el ruido aéreo.'
+      },
+      olfato: {
+        title: 'Una colmena hecha de olores',
+        body: [
+          'Las antenas tienen miles de sensilas olfativas; el genoma de la abeja melífera tiene unos 160 genes de receptores olfativos.',
+          'Feromonas de la reina, de alarma o de orientación (glándula de Nasonov) organizan la vida de la colonia. Pueden aprender a asociar un olor con una recompensa en una sola visita.'
+        ],
+        behaviour: 'La feromona de alarma huele parecido al plátano: tras una picadura, marca a la «amenaza» para otras abejas.'
+      }
+    }
+  }
+};
+
+WAIRUA.ORDER = ['dog', 'cat', 'bird', 'fish', 'horse', 'snake', 'bee'];
+
+WAIRUA.SOURCES = [
+  'Neitz J, Geist T, Jacobs GH (1989). Color vision in the dog. Visual Neuroscience 3:119-125.',
+  'Miller PE, Murphy CJ (1995). Vision in dogs. JAVMA 207:1623-1634.',
+  'Odom JV et al. (1983). Visual acuity of the dog. Vision Research.',
+  'Byosiere SE et al. (2018). Investigating the function of the visual streak in dogs. Vision Research.',
+  'Heffner HE (1983). Hearing in large and small dogs. Behavioral Neuroscience 97:310-318.',
+  'Heffner RS, Heffner HE (1985). Hearing range of the domestic cat. Hearing Research 19:85-88.',
+  'Heffner RS, Heffner HE (1983). Hearing in large mammals: horses and cattle. Behavioral Neuroscience.',
+  'Guenther E, Zrenner E (1993). The spectral sensitivity of dark- and light-adapted cat retinal ganglion cells. J Neurosci.',
+  'Carroll J, Murphy CJ, Neitz M et al. (2001). Photopigment basis for dichromatic color vision in the horse. Journal of Vision 1:80-87.',
+  'Timney B, Keil K (1992). Visual acuity in the horse. Vision Research 32:2289-2293.',
+  'Hart NS (2001). The visual ecology of avian photoreceptors. Progress in Retinal and Eye Research 20:675-703.',
+  'Neumeyer C (1992). Tetrachromatic color vision in goldfish. J Comp Physiol A.',
+  'Fay RR (1988). Hearing in Vertebrates: a Psychophysics Databook.',
+  'Niimura Y, Matsui A, Touhara K (2014). Extreme expansion of the olfactory receptor gene repertoire in African elephants. Genome Research 24:1485-1496.',
+  'Govardovskii VI et al. (2000). In search of the visual pigment template. Visual Neuroscience 17:509-528.',
+  'Machado GM, Oliveira MM, Fernandes LAF (2009). A physiologically-based model for simulation of color vision deficiency. IEEE TVCG.',
+  'Newman EA, Hartline PH (1982). The infrared «vision» of snakes. Scientific American 246:116-127.',
+  'Gracheva EO et al. (2010). Molecular basis of infrared detection by snakes. Nature 464:1006-1011.',
+  'Peichl L (2005). Diversity of mammalian photoreceptor properties. Anat Rec.',
+  'Peitsch D et al. (1992). The spectral input systems of hymenopteran insects. J Comp Physiol A 170:23-40.',
+  'Hunt S et al. (1998). Blue tits are ultraviolet tits. Proc R Soc B 265:451-455.',
+  'Robertson HM, Wanner KW (2006). The chemoreceptor superfamily in the honey bee. Genome Research 16:1395-1403.',
+  'von Uexküll J (1934). Streifzüge durch die Umwelten von Tieren und Menschen.'
+];

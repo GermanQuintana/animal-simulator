@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WAIRUA Animal Simulator</title>
+  <link rel="icon" href="assets/brand/icon256.png">
+  <meta name="description" content="Sube una foto o un vídeo y descubre cómo lo ven, lo oyen y lo huelen siete especies, del perro a la abeja.">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="WAIRUA Animal Simulator, inicio">
+      <img class="brand-mark" src="assets/brand/logo_mark.png" alt="">
+      <span class="brand-text"><b>WAIRUA</b> <span class="brand-product">ANIMAL SIMULATOR</span></span>
+    </a>
+    <nav class="topnav" aria-label="Secciones">
+      <a href="#laboratorio">Simulador</a>
+      <a href="#atlas">Atlas sensorial</a>
+      <a href="#fuentes">Fuentes</a>
+    </nav>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="inicio" aria-label="Presentación">
+    <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-shade" aria-hidden="true"></div>
+
+    <div class="hero-caption" aria-live="polite">
+      <p class="hero-species" id="heroSpecies">Humano</p>
+      <p class="hero-fact" id="heroFact">Tres conos: 420, 530 y 560 nm</p>
+    </div>
+
+    <div class="hero-body">
+      <div class="hero-lockup">
+        <img class="lockup-mark" src="assets/brand/logo_mark.png" alt="">
+        <img class="lockup-text" src="assets/brand/logo_text_white.png" alt="wairua">
+      </div>
+      <h1 class="hero-title" id="heroTitle"><span class="hero-word">Animal Simulator</span></h1>
+      <p class="hero-lede">La misma escena, otros ojos. Sube una foto o un vídeo y descubre cómo lo ven, lo oyen y lo huelen siete especies, del perro a la abeja.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#laboratorio">Probar con tu foto o vídeo</a>
+        <a class="btn btn-ghost" href="#atlas">Explorar el atlas</a>
+      </div>
+    </div>
+
+    <figure class="hero-spectrum" aria-hidden="true">
+      <canvas id="heroSpectrum"></canvas>
+      <figcaption>
+        <span class="sc-uv">Ultravioleta</span><span class="sc-vis">Visible para nosotros</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ LABORATORIO ============ -->
+  <section class="lab" id="laboratorio" aria-labelledby="labTitle">
+    <div class="section-head">
+      <h2 id="labTitle">Simulador</h2>
+      <p>Elige una imagen, un vídeo o un ejemplo. Arrastra la línea para comparar con la visión humana.</p>
+    </div>
+
+    <div class="species-tabs" role="tablist" aria-label="Especie" id="speciesTabs"></div>
+
+    <div class="lab-grid">
+      <div class="stage-wrap">
+        <div class="stage" id="stage">
+          <canvas id="labCanvas" class="stage-canvas"></canvas>
+          <canvas id="smellCanvas" class="stage-overlay" aria-hidden="true"></canvas>
+          <div class="split-handle" id="splitHandle" role="slider" tabindex="0" aria-label="Comparar con la visión humana" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <span class="split-tag split-tag-left">Humano</span>
+            <span class="split-tag split-tag-right" id="splitTagRight">Perro</span>
+          </div>
+          <div class="drop" id="drop" hidden>
+            <p>Suelta aquí tu foto o vídeo</p>
+          </div>
+        </div>
+
+        <div class="stage-bar">
+          <label class="file-btn">
+            <input type="file" id="fileInput" accept="image/*,video/*">
+            <span>Subir foto o vídeo</span>
+          </label>
+          <div class="samples" id="samples" aria-label="Ejemplos"></div>
+          <div class="video-ctrl" id="videoCtrl" hidden>
+            <button class="icon-btn" id="playBtn" type="button" aria-label="Pausar">Pausar</button>
+          </div>
+        </div>
+
+        <div class="hearing" id="hearingPanel">
+          <div class="hearing-head">
+            <h3>Oído</h3>
+            <p id="hearingNote">Rango audible comparado. Con un vídeo con sonido verás su espectro en directo.</p>
+          </div>
+          <canvas id="spectro" class="spectro" aria-label="Espectro de frecuencias con los rangos audibles"></canvas>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="Ajustes">
+        <div class="panel-intro">
+          <p class="panel-species" id="panelSpecies">Perro</p>
+          <p class="panel-summary" id="panelSummary"></p>
+        </div>
+
+        <fieldset class="ctrl-group">
+          <legend>Vista</legend>
+          <label class="ctrl">
+            <span class="ctrl-label">Luz ambiente <output id="lightOut">Día</output></span>
+            <input type="range" id="light" min="0" max="100" value="100">
+          </label>
+          <label class="ctrl">
+            <span class="ctrl-label">Distancia a la escena <output id="distOut">media</output></span>
+            <input type="range" id="dist" min="6" max="40" value="16">
+          </label>
+          <label class="ctrl" data-only="fish">
+            <span class="ctrl-label">Profundidad <output id="depthOut">3 m</output></span>
+            <input type="range" id="depth" min="0" max="20" value="3" step="0.5">
+          </label>
+          <label class="toggle" data-only="fish">
+            <input type="checkbox" id="snell">
+            <span>Mirar hacia la superficie (ventana de Snell)</span>
+          </label>
+          <label class="toggle" data-only="bird">
+            <input type="checkbox" id="uv" checked>
+            <span>Capa ultravioleta ilustrativa</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="compare" checked>
+            <span>Comparar con la visión humana</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="ctrl-group">
+          <legend>Oído</legend>
+          <label class="toggle">
+            <input type="checkbox" id="earFilter" checked>
+            <span>Escuchar el vídeo filtrado por su rango</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="ctrl-group">
+          <legend>Olfato</legend>
+          <label class="toggle">
+            <input type="checkbox" id="smell">
+            <span>Mostrar rastros de olor</span>
+          </label>
+          <p class="ctrl-hint">Interpretación visual, no una medida. Toca la imagen para añadir una fuente de olor.</p>
+        </fieldset>
+
+        <div class="export">
+          <button class="btn btn-primary btn-block" id="saveImg" type="button">Descargar imagen</button>
+          <button class="btn btn-ghost btn-block" id="recVid" type="button" hidden>Grabar vídeo</button>
+          <p class="ctrl-hint" id="exportNote"></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ ATLAS ============ -->
+  <section class="atlas" id="atlas" aria-labelledby="atlasTitle">
+    <div class="section-head">
+      <h2 id="atlasTitle">Atlas sensorial</h2>
+      <p>Cada especie vive en su propio mundo perceptivo, lo que Jakob von Uexküll llamó <i>Umwelt</i>. Recórrelo por animal o compara un sentido entre todos.</p>
+    </div>
+
+    <div class="atlas-switch" role="tablist" aria-label="Organizar el atlas">
+      <button role="tab" aria-selected="true" data-view="species" id="viewSpecies">Por especie</button>
+      <button role="tab" aria-selected="false" data-view="sense" id="viewSense">Por sentido</button>
+    </div>
+
+    <div id="atlasSpecies" class="atlas-view"></div>
+    <div id="atlasSense" class="atlas-view" hidden></div>
+  </section>
+
+  <footer class="footer" id="fuentes">
+    <div class="footer-cols">
+      <div>
+        <img class="footer-logo" src="assets/brand/logo_full_dark.png" alt="wairua">
+        <p class="footer-note">Las simulaciones son aproximaciones divulgativas basadas en datos publicados. Ninguna pantalla puede mostrar el ultravioleta ni reproducir un ultrasonido: donde no es posible, lo indicamos y lo representamos de forma ilustrativa. Los valores varían según raza, individuo y método de medida.</p>
+      </div>
+      <div>
+        <h3>Fuentes principales</h3>
+        <ol class="sources" id="sources"></ol>
+      </div>
+    </div>
+    <p class="footer-legal">© Wairua Veterinary Precision Medicine</p>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="assets/img/embedded.js" onerror="this.remove()"></script>
+  <script src="js/samples.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/spectra.js"></script>
+  <script src="js/hero.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/smell.js"></script>
+  <script src="js/lab.js"></script>
+  <script src="js/atlas.js"></script>
+</body>
+</html>
