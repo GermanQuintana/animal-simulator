@@ -332,5 +332,7 @@ WAIRUA.SOURCES = [
   'Peitsch D et al. (1992). The spectral input systems of hymenopteran insects. J Comp Physiol A 170:23-40.',
   'Hunt S et al. (1998). Blue tits are ultraviolet tits. Proc R Soc B 265:451-455.',
   'Robertson HM, Wanner KW (2006). The chemoreceptor superfamily in the honey bee. Genome Research 16:1395-1403.',
-  'von Uexküll J (1934). Streifzüge durch die Umwelten von Tieren und Menschen.'
+  'von Uexküll J (1934). Streifzüge durch die Umwelten von Tieren und Menschen.',
+  'Strain GM. Deafness in dogs and cats. Louisiana State University (lsu.edu/deafness). Prevalencias por raza y en gatos blancos.',
+  'Beam S, Correa MT, Davidson MG (1999). A retrospective-cohort study on the development of cataracts in dogs with diabetes mellitus: 200 cases. Vet Ophthalmol 2:169-172.'
 ];

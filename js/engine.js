@@ -113,11 +113,12 @@
     uniform float u_sigma;   // px en el centro
     uniform float u_streak;  // 0..1 estría visual horizontal
     uniform float u_periph;  // desenfoque periférico extra
+    uniform float u_extra;   // desenfoque añadido por patología (px)
     void main(){
       float dy = abs(v_uv.y - 0.5);
       float r = length((v_uv - 0.5) * vec2(1.0, 0.8));
       float mult = 1.0 + u_streak * smoothstep(0.08, 0.5, dy) * 1.6 + u_periph * smoothstep(0.25, 0.75, r);
-      float sigma = u_sigma * mult;
+      float sigma = u_sigma * mult + u_extra;
       if (sigma < 0.35) { gl_FragColor = texture2D(u_src, v_uv); return; }
       float step = max(sigma / 2.6, 0.5);
       vec3 acc = vec3(0.0); float wsum = 0.0;
@@ -135,7 +136,54 @@
     varying vec2 v_uv;
     uniform sampler2D u_left, u_right;
     uniform float u_split, u_aspect, u_snell, u_hex;
+    uniform float u_pt, u_ps, u_plight; // patología: tipo, gravedad 0..1, luz ambiente
     uniform vec2 u_res;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float vnoise(vec2 p){
+      vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y);
+    }
+    // r: distancia al centro normalizada (1 = esquina)
+    float radial(vec2 uv){ vec2 p = (uv - 0.5) * vec2(u_aspect, 1.0); return length(p) / (0.5 * length(vec2(u_aspect, 1.0))); }
+    vec3 patho(sampler2D t, vec2 uv){
+      float s = u_ps;
+      vec2 q = uv;
+      float edge = 0.0;
+      if (u_pt > 3.5 && u_pt < 4.5) {
+        // desprendimiento: «cortina» desde arriba con borde ondulado y distorsión cercana
+        float lim = 1.02 - s * 1.08 + 0.05 * sin(uv.x * 9.0 + 1.3) + 0.025 * sin(uv.x * 23.0);
+        float d = uv.y - lim;            // >0 dentro de la zona despegada
+        edge = smoothstep(-0.16, 0.0, d);
+        q += vec2(sin(uv.y * 60.0) * 0.012, sin(uv.x * 45.0) * 0.015) * smoothstep(-0.16, 0.0, d) * (1.0 - smoothstep(0.0, 0.05, d));
+      }
+      vec3 c = texture2D(t, clamp(q, 0.0, 1.0)).rgb;
+      float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      float r = radial(uv);
+      if (u_pt < 1.5) {                                   // cataratas
+        vec3 haze = vec3(0.86, 0.85, 0.80);
+        float spots = smoothstep(0.45, 0.8, vnoise(uv * vec2(u_aspect, 1.0) * 5.0 + 3.0)) * smoothstep(0.1, 0.6, s);
+        c = mix(vec3(lum), c, 1.0 - 0.55 * s);
+        c = mix(c, haze, clamp(s * 0.5 + spots * 0.45, 0.0, 0.95));
+        c = mix(c, haze * (0.62 + 0.38 * lum), smoothstep(0.8, 1.0, s) * 0.92);
+      } else if (u_pt < 2.5) {                            // esclerosis nuclear
+        c = mix(vec3(lum), c, 0.9);
+        c = mix(c, vec3(0.78, 0.82, 0.88), 0.07 * s);
+      } else if (u_pt < 3.5) {                            // glaucoma
+        float R = mix(1.15, 0.1, s);
+        float m = smoothstep(R, R - 0.3, r);
+        c = mix(c, vec3(0.62, 0.70, 0.80) * (0.4 + 0.6 * lum), s * 0.3);  // edema corneal
+        c *= 1.0 - 0.35 * s;
+        c = mix(c * 0.05, c, m);
+      } else if (u_pt < 4.5) {                            // desprendimiento
+        c = mix(c, c * 0.05 + vec3(0.01), edge);
+      } else if (u_pt < 5.5) {                            // atrofia progresiva de retina
+        float night = smoothstep(0.0, 0.45, s);
+        c *= mix(1.0, smoothstep(0.08, 0.75, u_plight), night);
+        float R = mix(1.35, 0.05, smoothstep(0.35, 1.0, s));
+        c = mix(c * 0.04, c, smoothstep(R, R - 0.3, r));
+      }
+      return c;
+    }
     vec3 hexSample(sampler2D t, vec2 uv){
       float cells = 72.0;
       vec2 p = uv * vec2(u_aspect, 1.0) * cells / 1.7320508;
@@ -170,7 +218,8 @@
     void main(){
       bool right = v_uv.x >= u_split;
       vec3 c;
-      if (right) c = u_snell > 0.5 ? snell(u_right, v_uv) : (u_hex > 0.5 ? hexSample(u_right, v_uv) : texture2D(u_right, v_uv).rgb);
+      if (right && u_pt > 0.5) c = patho(u_right, v_uv);
+      else if (right) c = u_snell > 0.5 ? snell(u_right, v_uv) : (u_hex > 0.5 ? hexSample(u_right, v_uv) : texture2D(u_right, v_uv).rgb);
       else c = texture2D(u_left, v_uv).rgb;
       gl_FragColor = vec4(c, 1.0);
     }`;
@@ -333,6 +382,7 @@
       gl.uniform1f(b.u_sigma, sigma);
       gl.uniform1f(b.u_streak, cfg.streak || 0);
       gl.uniform1f(b.u_periph, cfg.periph ?? (cfg.acuity < 30 ? 0.8 : 0.2));
+      gl.uniform1f(b.u_extra, (cfg.extraBlur || 0) * this.w / 1000);
       gl.bindTexture(gl.TEXTURE_2D, fColor.tex);
       gl.uniform2f(b.u_dir, 1 / this.w, 0);
       this._draw(fH);
@@ -363,6 +413,10 @@
       gl.uniform1f(f.u_aspect, this.w / this.h);
       gl.uniform1f(f.u_snell, env.snell ? 1 : 0);
       gl.uniform1f(f.u_hex, animal.hex ? 1 : 0);
+      const pt = animal.patho || null;
+      gl.uniform1f(f.u_pt, pt ? pt.type : 0);
+      gl.uniform1f(f.u_ps, pt ? pt.sev : 0);
+      gl.uniform1f(f.u_plight, env.light ?? 1);
       this._draw(null);
       gl.activeTexture(gl.TEXTURE0);
     }

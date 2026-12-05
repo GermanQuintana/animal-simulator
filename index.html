@@ -19,6 +19,7 @@
     </a>
     <nav class="topnav" aria-label="Secciones">
       <a href="#laboratorio">Simulador</a>
+      <a href="#simulavet">SimulaVet</a>
       <a href="#atlas">Atlas sensorial</a>
       <a href="#aprende">Aprende</a>
       <a href="#fuentes">Fuentes</a>
@@ -176,6 +177,44 @@
     </div>
   </section>
 
+  <!-- ============ SIMULAVET ============ -->
+  <section class="vet zone" id="simulavet" aria-labelledby="vetTitle" data-zone="SimulaVet">
+    <div class="section-head">
+      <h2 id="vetTitle">SimulaVet</h2>
+      <p>Para explicar en la consulta cómo percibe un perro o un gato con una enfermedad. A la izquierda, el animal sano; a la derecha, con la patología elegida.</p>
+    </div>
+    <div class="vet-grid">
+      <div class="vet-main">
+        <div class="stage vet-stage" id="vetStage">
+          <canvas id="vetCanvas" class="stage-canvas"></canvas>
+          <div class="split-handle" id="vetSplit" role="slider" tabindex="0" aria-label="Comparar sano y enfermo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <span class="split-tag split-tag-left" id="vetTagL">Perro sano</span>
+            <span class="split-tag split-tag-right" id="vetTagR">Con cataratas</span>
+          </div>
+          <div class="vet-ears" id="vetEars" hidden></div>
+        </div>
+        <div class="vet-bar">
+          <div class="chip-row" role="tablist" aria-label="Especie" id="vetSpecies"></div>
+          <div class="chip-row" role="tablist" aria-label="Sentido" id="vetSense"></div>
+          <label class="file-btn file-btn-ghost"><input type="file" accept="image/*" id="vetFile"><span>Usar otra foto</span></label>
+        </div>
+      </div>
+      <aside class="panel vet-panel" aria-label="Patología">
+        <div class="vet-conds" role="radiogroup" aria-label="Patología" id="vetConds"></div>
+        <div class="ctrl" id="vetSevCtrl">
+          <span class="ctrl-label">Fase <output id="vetSevOut"></output></span>
+          <input type="range" id="vetSev" min="0" max="100" value="55" aria-label="Fase de la enfermedad">
+        </div>
+        <div class="ctrl" id="vetLightCtrl">
+          <span class="ctrl-label">Luz ambiente <output id="vetLightOut"></output></span>
+          <input type="range" id="vetLight" min="0" max="100" value="100" aria-label="Luz ambiente">
+        </div>
+        <div class="vet-sounds" id="vetSounds" hidden></div>
+        <div class="vet-info" id="vetInfo" aria-live="polite"></div>
+      </aside>
+    </div>
+  </section>
+
   <!-- ============ ATLAS ============ -->
   <section class="atlas zone" id="atlas" aria-labelledby="atlasTitle" data-zone="Atlas">
     <div class="section-head atlas-head">
@@ -252,6 +291,7 @@
   <script src="js/lab.js"></script>
   <script src="js/atlas.js"></script>
   <script src="js/learn.js"></script>
+  <script src="js/simulavet.js"></script>
   <script src="js/pager.js"></script>
 </body>
 </html>
