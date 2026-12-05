@@ -202,6 +202,7 @@
       </div>
       <aside class="panel vet-panel" aria-label="Patología">
         <div class="vet-conds" role="radiogroup" aria-label="Patología" id="vetConds"></div>
+        <div class="vet-sliders">
         <div class="ctrl" id="vetSevCtrl">
           <span class="ctrl-label">Fase <output id="vetSevOut"></output></span>
           <input type="range" id="vetSev" min="0" max="100" value="55" aria-label="Fase de la enfermedad">
@@ -209,6 +210,7 @@
         <div class="ctrl" id="vetLightCtrl">
           <span class="ctrl-label">Luz ambiente <output id="vetLightOut"></output></span>
           <input type="range" id="vetLight" min="0" max="100" value="100" aria-label="Luz ambiente">
+        </div>
         </div>
         <div class="vet-sounds" id="vetSounds" hidden></div>
         <div class="vet-info" id="vetInfo" aria-live="polite"></div>
@@ -239,6 +241,7 @@
       <h2 id="learnTitle">Aprende</h2>
       <div class="learn-tabs" role="tablist" aria-label="Temas">
         <button type="button" role="tab" id="tab-aprende" aria-controls="aprende" aria-selected="true">El ojo</button>
+        <button type="button" role="tab" id="tab-oido" aria-controls="oido-anatomia" aria-selected="false">El oído</button>
         <button type="button" role="tab" id="tab-daltonismo" aria-controls="daltonismo" aria-selected="false">Daltonismo</button>
         <button type="button" role="tab" id="tab-coclea" aria-controls="coclea" aria-selected="false">La cóclea</button>
         <button type="button" role="tab" id="tab-fronteras" aria-controls="fronteras" aria-selected="false">Devolver un sentido</button>
@@ -253,6 +256,10 @@
       <article class="learn-slide" id="aprende" role="tabpanel" aria-labelledby="ojoTitle">
         <div class="slide-head"><h3 id="ojoTitle">El ojo por dentro</h3><p>La misma estructura básica, afinada para vidas distintas. Toca cada parte para ver qué cambia entre especies.</p></div>
         <div class="eye-layout" id="eyeModule"></div>
+      </article>
+      <article class="learn-slide" id="oido-anatomia" role="tabpanel" aria-labelledby="earTitle">
+        <div class="slide-head"><h3 id="earTitle">El oído por dentro</h3><p>Del pabellón al equilibrio, en perro, gato y persona. Muchas consultas por otitis, cabeza ladeada o sordera se entienden mejor viendo este recorrido.</p></div>
+        <div class="eye-layout" id="earModule"></div>
       </article>
       <article class="learn-slide" id="daltonismo" role="tabpanel" aria-labelledby="cvdTitle">
         <div class="slide-head"><h3 id="cvdTitle">Daltonismo: ver como un perro</h3><p>Muchas personas ven el mundo de forma parecida a un perro. ¿Encuentras el número? Cambia el tipo de visión y compruébalo.</p></div>

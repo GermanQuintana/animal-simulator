@@ -155,6 +155,164 @@
     render();
   }
 
+
+  /* =====================================================================
+     1b · EL OÍDO POR DENTRO (perro, gato y humano)
+     ===================================================================== */
+  const EAR_SP = ['dog', 'cat', 'human'];
+  const EPARTS = {
+    pinna: {
+      name: 'Pabellón',
+      all: 'Recoge el sonido y lo canaliza. Su forma también ayuda a saber de dónde viene.',
+      dog: 'Lo mueven decenas de músculos. Las orejas caídas recogen peor el sonido y ventilan peor el conducto, uno de los motivos de que ciertas razas tengan más otitis.',
+      cat: 'Muy móvil: cada oreja gira por separado, casi media vuelta, para localizar un ratón entre la hierba.',
+      human: 'Apenas lo movemos. Compensamos girando la cabeza.'
+    },
+    canal: {
+      name: 'Conducto auditivo',
+      all: 'Lleva el sonido hasta el tímpano y amplifica algunas frecuencias.',
+      dog: 'Tiene forma de L: un tramo vertical y otro horizontal. Por eso al explorar con el otoscopio hay que tirar de la oreja hacia fuera, y por eso la cera y la humedad se acumulan en el codo.',
+      cat: 'También en forma de L, más corto y ancho que en muchos perros. Las otitis son menos frecuentes; si aparecen, los ácaros son una causa típica en gatos jóvenes.',
+      human: 'Casi recto y corto, de unos 2,5 cm. Por eso vemos el tímpano con facilidad.'
+    },
+    drum: {
+      name: 'Tímpano',
+      all: 'Una membrana fina que vibra con el sonido. Tiene una parte tensa, que vibra, y una flácida, más arriba.',
+      dog: 'En una otitis crónica puede romperse sin que se note. Antes de poner gotas en el oído conviene comprobar que está íntegro.',
+      cat: 'Igual que en el perro, se valora siempre en la otoscopia antes de limpiar o medicar.',
+      human: 'Es lo que se perfora en una otitis media aguda con supuración.'
+    },
+    ossicles: {
+      name: 'Huesecillos',
+      all: 'Martillo, yunque y estribo: los huesos más pequeños del cuerpo. Concentran la vibración del tímpano sobre la ventana oval, una superficie mucho menor, para empujar el líquido del oído interno.',
+      dog: 'La misma cadena que la nuestra, en miniatura.',
+      cat: 'La misma cadena, muy ligera, lo que favorece la transmisión de los agudos.',
+      human: 'El estribo mide unos 3 mm.'
+    },
+    bulla: {
+      name: 'Bulla timpánica',
+      all: 'La cavidad ósea del oído medio, llena de aire. En perros y gatos es una cámara grande y redondeada.',
+      dog: 'Si se llena de pus o tejido (otitis media), se ve en radiografía o TAC. A veces hay que abrirla quirúrgicamente.',
+      cat: 'Está dividida en dos compartimentos por un tabique óseo. Junto a ella pasan fibras simpáticas: por eso una otitis media en el gato puede causar síndrome de Horner (párpado caído, pupila pequeña).',
+      human: 'En nosotros el oído medio es una caja pequeña, comunicada con las celdas de la mastoides.'
+    },
+    tube: {
+      name: 'Trompa auditiva',
+      all: 'Comunica el oído medio con la faringe e iguala la presión a ambos lados del tímpano.',
+      dog: 'Por aquí pueden ascender infecciones desde la faringe hasta el oído medio.',
+      cat: 'De su mucosa nacen los pólipos nasofaríngeos de los gatos jóvenes: pueden crecer hacia el oído o hacia la faringe y causar ruidos respiratorios, otitis o cabeza ladeada.',
+      human: 'Es la que se «destapa» al tragar en un avión.'
+    },
+    cochlea: {
+      name: 'Cóclea',
+      all: 'El caracol del oído interno. Sus células ciliadas convierten la vibración en señales nerviosas, cada frecuencia en un punto distinto.',
+      dog: 'Unas tres vueltas y cuarto. Llega a unos 45 kHz. Es donde degeneran las células en la sordera congénita ligada al color blanco y en la sordera por la edad.',
+      cat: 'Unas tres vueltas. Llega a unos 85 kHz, de los rangos más amplios entre los mamíferos.',
+      human: 'Unas dos vueltas y media, hasta unos 20 kHz.'
+    },
+    vestib: {
+      name: 'Vestíbulo',
+      all: 'Tres conductos semicirculares y dos sacos con «piedrecitas» (otolitos) que informan del giro, la gravedad y la aceleración. Es el sentido del equilibrio.',
+      dog: 'Si se afecta aparece el síndrome vestibular: cabeza ladeada, marcha en círculos, movimientos rápidos de los ojos (nistagmo). En perros mayores suele ser idiopático y mejorar en días.',
+      cat: 'Es el que le permite caer de pie: el reflejo de enderezamiento empieza en el vestíbulo.',
+      human: 'Cuando falla, sentimos vértigo.'
+    }
+  };
+  const EHOT = { pinna: [70, 48], canal: [86, 150], drum: [168, 206], ossicles: [196, 186], bulla: [200, 252], tube: [148, 282], cochlea: [266, 214], vestib: [262, 160] };
+
+  // espiral de la cóclea con las vueltas de cada especie
+  function cochSpiral(id) {
+    const turns = { dog: 3.25, cat: 3, human: 2.5 }[id] || 2.5, cx = 268, cy = 216, r0 = 28, r1 = 4, N = 160;
+    let d = '';
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, a = Math.PI + t * turns * Math.PI * 2, r = r0 + (r1 - r0) * t;
+      d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1);
+    }
+    return d;
+  }
+
+  function earSVG(id, active) {
+    const human = id === 'human';
+    const cat = id === 'cat';
+    // pabellón y conducto: en L (perro, gato) o recto (humano)
+    const pinna = human
+      ? '<path d="M 70 186 C 64 150, 30 148, 26 182 C 22 216, 40 246, 62 236 C 74 230, 76 214, 70 206 Z" class="ear-pinna"/>'
+      : cat ? '<path d="M 58 18 L 104 104 L 50 112 Z" class="ear-pinna"/>'
+            : '<path d="M 40 10 C 96 0, 118 60, 104 108 L 54 112 C 46 80, 30 40, 40 10 Z" class="ear-pinna"/>';
+    const canal = human
+      ? '<path d="M 70 196 L 160 200" class="ear-canal"/>'
+      : `<path d="M 80 110 L ${cat ? 86 : 82} 196 Q 86 208 104 206 L 160 206" class="ear-canal"/>`;
+    const hs = Object.keys(EHOT).map(k => {
+      let [x, y] = EHOT[k];
+      if (human && k === 'canal') { x = 112; y = 198; }
+      if (human && k === 'pinna') { x = 44; y = 190; }
+      if (human && k === 'bulla') { x = 216; y = 212; }
+      if (human && k === 'tube') { x = 160; y = 268; }
+      return `<g class="hot${k === active ? ' is-on' : ''}" data-part="${k}" tabindex="0" role="button" aria-label="${EPARTS[k].name}">
+        <circle cx="${x}" cy="${y}" r="13" class="hot-halo"/><circle cx="${x}" cy="${y}" r="5" class="hot-dot"/></g>`;
+    }).join('');
+    return `<svg viewBox="0 0 340 310" class="eye-svg ear-svg" role="group" aria-label="Corte del oído">
+      <rect x="0" y="0" width="340" height="310" fill="none"/>
+      <!-- hueso temporal -->
+      <path d="M 150 120 Q 250 96 320 130 L 330 300 L 120 300 Q 130 200 150 120 Z" fill="#111a27" stroke="#2a3546"/>
+      ${pinna}
+      ${canal}
+      <!-- tímpano -->
+      <line x1="166" y1="190" x2="170" y2="222" stroke="#e9eef6" stroke-width="3" stroke-linecap="round"/>
+      <!-- oído medio / bulla -->
+      ${human
+        ? '<rect x="172" y="176" width="52" height="46" rx="10" class="ear-bulla"/>'
+        : `<ellipse cx="204" cy="238" rx="44" ry="${cat ? 50 : 42}" class="ear-bulla"/>
+           ${cat ? '<path d="M 168 246 Q 204 226 246 250" class="ear-septum"/>' : ''}`}
+      <!-- huesecillos -->
+      <path d="M 170 204 L 186 186 L 200 188 L 210 196 L 222 196" class="ear-ossicles"/>
+      <!-- trompa auditiva -->
+      <path d="M ${human ? 190 : 178} ${human ? 222 : 270} Q 150 288 112 300" class="ear-tube"/>
+      <!-- vestíbulo y canales semicirculares -->
+      <g class="ear-vestib">
+        <ellipse cx="248" cy="150" rx="16" ry="22"/><ellipse cx="272" cy="146" rx="22" ry="14"/><ellipse cx="262" cy="166" rx="12" ry="18"/>
+      </g>
+      <!-- cóclea -->
+      <path d="${cochSpiral(id)}" class="ear-coch"/>
+      <!-- nervio -->
+      <path d="M 290 190 L 330 176" class="ear-nerve"/>
+      <!-- ondas de sonido -->
+      ${human ? '' : '<g class="ear-waves"><path d="M 20 60 q 10 10 0 20"/><path d="M 8 52 q 16 18 0 36"/></g>'}
+      ${hs}
+    </svg>`;
+  }
+
+  function initEar() {
+    const host = $('earModule');
+    if (!host) return;
+    let sp = 'dog', part = 'canal';
+    function render() {
+      const s = S[sp], p = EPARTS[part];
+      host.style.setProperty('--sp', s.color);
+      host.innerHTML = `
+        <div class="eye-stage">
+          <div class="chip-row" role="tablist" aria-label="Especie">${EAR_SP.map(id => `<button type="button" role="tab" class="chip" data-sp="${id}" aria-selected="${id === sp}" style="--sp:${S[id].color}">${S[id].name}</button>`).join('')}</div>
+          ${earSVG(sp, part)}
+          <p class="eye-hint">Esquema, no a escala. Toca un punto del corte.</p>
+        </div>
+        <div class="eye-info">
+          <div class="eye-parts" role="tablist" aria-label="Estructura">${Object.keys(EPARTS).map(k => `<button type="button" role="tab" data-part="${k}" aria-selected="${k === part}">${EPARTS[k].name}</button>`).join('')}</div>
+          <div class="eye-card" aria-live="polite">
+            <div class="eye-card-head"><h3>${p.name}</h3></div>
+            <p class="eye-all">${p.all}</p>
+            <p class="eye-sp"><b style="color:var(--sp)">${s.name}.</b> ${p[sp]}</p>
+          </div>
+        </div>`;
+      host.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { sp = b.dataset.sp; render(); host.querySelector(`[data-sp="${sp}"]`).focus(); }));
+      host.querySelectorAll('[data-part]').forEach(b => {
+        const pick = () => { part = b.dataset.part; render(); const f = host.querySelector(`.eye-parts [data-part="${part}"]`); f && f.focus({ preventScroll: true }); };
+        b.addEventListener('click', pick);
+        b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      });
+    }
+    render();
+  }
+
   /* =====================================================================
      2 · DALTONISMO
      Matrices de Machado, Oliveira y Fernandes (2009), severidad 1,0,
@@ -486,6 +644,7 @@
   }
 
   initEye();
+  initEar();
   initCVD();
   initCochlea();
   initFront();

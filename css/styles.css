@@ -621,3 +621,42 @@ html.paged .learn .learn-slide > div:last-child { flex: 1 1 auto; min-height: 0;
 html.paged .learn .eye-svg { max-height: calc(100svh - 58px - 330px); }
 html.paged .learn .cvd-canvas { max-height: calc(100svh - 58px - 360px); }
 html.paged .learn .coch-svg { max-height: calc(100svh - 58px - 300px); }
+
+/* Panel lateral a toda la altura de la zona: el título y la imagen a la izquierda,
+   los controles a la derecha, sin barra de desplazamiento en pantallas normales */
+html.paged .lab, html.paged .vet {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto auto minmax(0, 1fr);
+  column-gap: var(--s-6); align-content: stretch;
+}
+html.paged .vet { grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr); }
+html.paged .lab .lab-grid, html.paged .vet .vet-grid { display: contents; }
+html.paged .lab .section-head, html.paged .vet .section-head { grid-column: 1; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-6); align-items: center; }
+html.paged .lab .section-head p, html.paged .vet .section-head p { font-size: 15px; }
+html.paged .lab .species-tabs { grid-column: 1; }
+html.paged .lab .stage-wrap, html.paged .vet .vet-main { grid-column: 1; min-height: 0; }
+html.paged .lab .panel, html.paged .vet .vet-panel { grid-column: 2; grid-row: 1 / -1; align-self: stretch; max-height: 100%; }
+html.paged .lab .stage { width: min(100%, calc((100svh - 58px - 260px) * var(--ar))); }
+html.paged .vet .vet-stage { width: min(100%, calc((100svh - 58px - 230px) * var(--ar))); }
+html.paged .panel { gap: var(--s-4); padding: var(--s-5) var(--s-5) var(--s-4); }
+html.paged .ctrl-group { gap: var(--s-3); padding-top: var(--s-3); }
+.vet-conds button { padding: 7px 12px; }
+.vet-info dl { gap: 6px; }
+/* barra de desplazamiento discreta, solo si la pantalla es muy baja */
+.panel, .sense-pane, .sb-fig, .sources { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.panel::-webkit-scrollbar, .sense-pane::-webkit-scrollbar { width: 6px; }
+.panel::-webkit-scrollbar-thumb, .sense-pane::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 3px; }
+.panel::-webkit-scrollbar-track, .sense-pane::-webkit-scrollbar-track { background: transparent; }
+.vet-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+.vet-sliders .ctrl[hidden] + .ctrl, .vet-sliders .ctrl:only-child { grid-column: 1 / -1; }
+
+/* oído por dentro */
+.ear-pinna { fill: #3a2f2a; stroke: var(--sp); stroke-width: 2; stroke-opacity: .6; }
+.ear-canal { fill: none; stroke: #2b3646; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
+.ear-bulla { fill: #0c131d; stroke: #4a5a70; stroke-width: 2; }
+.ear-septum { fill: none; stroke: #4a5a70; stroke-width: 2; }
+.ear-ossicles { fill: none; stroke: #e9d9b4; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ear-tube { fill: none; stroke: #4a5a70; stroke-width: 6; stroke-linecap: round; }
+.ear-vestib ellipse { fill: none; stroke: #8fb3ff; stroke-width: 4; opacity: .8; }
+.ear-coch { fill: none; stroke: var(--tap-a); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.ear-nerve { stroke: #f5e7a1; stroke-width: 4; opacity: .6; }
+.ear-waves path { fill: none; stroke: var(--sp); stroke-width: 2; opacity: .5; }

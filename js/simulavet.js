@@ -33,8 +33,8 @@
     },
     glaucoma: {
       name: 'Glaucoma', type: 3, sev: true, blur: s => 4 * s,
-      what: 'Sube la presión dentro del ojo y daña la retina y el nervio óptico. La pérdida de campo y la córnea turbia que mostramos son una aproximación: en animales el campo visual no se puede medir como en personas.',
-      home: 'Ojo rojo, córnea azulada, pupila dilatada, lagrimeo, entorna el ojo o se lo frota, está apagado. Duele.',
+      what: 'Sube la presión dentro del ojo y daña la retina y el nervio óptico. La pérdida de campo que mostramos es aproximada: en animales no se puede medir como en personas.',
+      home: 'Ojo rojo, córnea azulada, pupila dilatada, lagrimeo; entorna el ojo o se lo frota. Duele.',
       help: 'Es una urgencia: hay que medir la presión ocular cuanto antes, porque la visión puede perderse en horas o pocos días.',
       dog: 'En el perro es frecuente el glaucoma primario en razas predispuestas, como cocker, basset hound, shiba o husky siberiano. Si un ojo lo sufre, el otro está en riesgo.',
       cat: 'En el gato suele ser secundario a uveítis o tumores y avanza despacio, con pocos signos.'
