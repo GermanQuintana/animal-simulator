@@ -105,6 +105,7 @@
     const cur = st.sense === 'vista' ? st.cond : st.hcond;
     $('vetConds').innerHTML = Object.keys(list).map(k => `<button type="button" role="radio" data-cond="${k}" aria-checked="${k === cur}">${list[k].name}</button>`).join('');
     $('vetConds').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      if (!b.isConnected) return;
       if (st.sense === 'vista') st.cond = b.dataset.cond; else st.hcond = b.dataset.cond;
       update();
     }));
@@ -147,6 +148,7 @@
     if (!engine.source) return;
     const base = W.SenseEngine.configFor(S[st.sp]);
     const c = VISION[st.cond];
+    if (!c) return;
     const sev = c.sev ? st.sev : c.fixed;
     const sick = Object.assign({}, base, { extraBlur: c.blur(sev), patho: { type: c.type, sev } });
     engine.render(sick, { light: st.light, sceneDeg: 16, depth: 3, split: st.sense === 'vista' ? st.split : 0, left: base });

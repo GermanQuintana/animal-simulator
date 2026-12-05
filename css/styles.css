@@ -684,3 +684,21 @@ html.paged .ctrl-group { gap: var(--s-3); padding-top: var(--s-3); }
 .legal-id dt { color: var(--ash); }
 .legal-id dd { margin: 0; }
 .legal-body .footer { padding: var(--s-5) clamp(var(--s-4), 4vw, var(--s-7)); }
+
+/* ---------- Selector de idioma ---------- */
+.lang-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid rgba(233, 238, 246, .14); border-radius: 999px; margin-left: 18px; flex: none; }
+.lang-switch button { appearance: none; background: none; border: 0; color: rgba(233, 238, 246, .62); font: 600 12px/1 Archivo, sans-serif; letter-spacing: .04em; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+.lang-switch button:hover { color: #e9eef6; }
+.lang-switch button[aria-pressed="true"] { background: linear-gradient(90deg, #1fd1e8, #2f6fd6); color: #06090f; cursor: default; }
+.lang-switch button:focus-visible { outline: 2px solid #1fd1e8; outline-offset: 2px; }
+.legal-page ~ .footer .lang-switch, .legal-top .lang-switch { margin-left: auto; }
+@media (max-width: 560px) {
+  .brand { gap: 8px; min-width: 0; }
+  .brand-mark { height: 20px; }
+  .brand-text { white-space: nowrap; }
+  .brand-text b { font-size: 12px; letter-spacing: .1em; }
+  .brand-product { font-size: 10px; letter-spacing: .05em; }
+  .topnav { display: none; }
+  .lang-switch { margin-left: 10px; }
+  .lang-switch button { padding: 6px 9px; }
+}
