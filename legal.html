@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aviso legal, privacidad y cookies · WAIRUA Animal Simulator</title>
+  <link rel="icon" href="assets/brand/icon256.png">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="legal-body">
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="Volver a WAIRUA Animal Simulator">
+      <img class="brand-mark" src="assets/brand/logo_mark.png" alt="">
+      <span class="brand-text"><b>WAIRUA</b> <span class="brand-product">ANIMAL SIMULATOR</span></span>
+    </a>
+    <nav class="topnav" aria-label="Secciones">
+      <a href="#aviso">Aviso legal</a>
+      <a href="#privacidad">Privacidad</a>
+      <a href="#cookies">Cookies</a>
+      <a href="index.html">Volver</a>
+    </nav>
+  </header>
+
+  <main class="legal-page">
+    <h1>Aviso legal, privacidad y cookies</h1>
+    <p class="legal-date">Última actualización: diciembre de 2026</p>
+
+    <section id="aviso">
+      <h2>Aviso legal</h2>
+      <h3>Titular</h3>
+      <dl class="legal-id" id="legalId">
+        <dt>Titular</dt><dd>Wairua Veterinary Precision Medicine S.L.</dd>
+      </dl>
+      <h3>Finalidad</h3>
+      <p>WAIRUA Animal Simulator es una herramienta divulgativa y de apoyo a la comunicación en la consulta veterinaria. Muestra de forma aproximada cómo perciben el mundo distintas especies y cómo pueden afectar algunas enfermedades a la vista y el oído de perros y gatos.</p>
+      <p>Las simulaciones se basan en datos científicos publicados, pero son representaciones ilustrativas. No sirven para diagnosticar ni sustituyen la exploración, las pruebas ni el criterio de un veterinario.</p>
+      <h3>Propiedad intelectual</h3>
+      <p>La marca WAIRUA, los logotipos, la mascota, las ilustraciones anatómicas, los textos y el código de esta web pertenecen a su titular o se usan con su autorización. No se permite reproducirlos con fines comerciales sin permiso.</p>
+      <h3>Enlaces externos</h3>
+      <p>Los enlaces a artículos científicos, organismos y noticias se ofrecen como referencia. El titular no controla esos sitios ni responde de su contenido.</p>
+    </section>
+
+    <section id="privacidad">
+      <h2>Privacidad</h2>
+      <p><b>Tus fotos y vídeos no salen de tu dispositivo.</b> Todo el procesamiento de imagen y sonido se hace en tu navegador. La web no envía tus archivos a ningún servidor, no los guarda y no pide registro ni datos personales.</p>
+      <p>La web está alojada en GitHub Pages (GitHub, Inc.). Como cualquier servidor, GitHub puede registrar datos técnicos de la conexión, como la dirección IP, por motivos de seguridad y funcionamiento. Puedes consultar su <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">declaración de privacidad</a>.</p>
+      <p id="legalContact" hidden>Para cualquier consulta sobre privacidad o para ejercer tus derechos, escribe a <a href="#" id="legalMail"></a>.</p>
+    </section>
+
+    <section id="cookies">
+      <h2>Cookies</h2>
+      <p>Esta web <b>no usa cookies</b>, ni propias ni de terceros, ni almacenamiento local en tu navegador, ni herramientas de analítica o publicidad. Las fuentes tipográficas se sirven desde el propio sitio. Por eso no te mostramos ningún aviso de cookies.</p>
+      <p>Si en el futuro se añadiera alguna herramienta que las use, se te pedirá el consentimiento antes de activarla.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer-legal"><span>© Wairua Veterinary Precision Medicine</span><a href="index.html">Volver al simulador</a></p>
+  </footer>
+
+  <script>
+    /* Datos de identificación del titular. Rellena solo los confirmados: los vacíos no se muestran. */
+    (function () {
+      var LEGAL = { nif: '', domicilio: '', registro: '', email: '' };
+      var dl = document.getElementById('legalId');
+      [['nif', 'NIF'], ['domicilio', 'Domicilio'], ['registro', 'Datos registrales'], ['email', 'Correo de contacto']].forEach(function (f) {
+        if (!LEGAL[f[0]]) return;
+        var dt = document.createElement('dt'); dt.textContent = f[1];
+        var dd = document.createElement('dd'); dd.textContent = LEGAL[f[0]];
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      if (LEGAL.email) {
+        var a = document.getElementById('legalMail'); a.textContent = LEGAL.email; a.href = 'mailto:' + LEGAL.email;
+        document.getElementById('legalContact').hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

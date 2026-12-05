@@ -649,14 +649,38 @@ html.paged .ctrl-group { gap: var(--s-3); padding-top: var(--s-3); }
 .vet-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
 .vet-sliders .ctrl[hidden] + .ctrl, .vet-sliders .ctrl:only-child { grid-column: 1 / -1; }
 
-/* oído por dentro */
-.ear-pinna { fill: #3a2f2a; stroke: var(--sp); stroke-width: 2; stroke-opacity: .6; }
-.ear-canal { fill: none; stroke: #2b3646; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
-.ear-bulla { fill: #0c131d; stroke: #4a5a70; stroke-width: 2; }
-.ear-septum { fill: none; stroke: #4a5a70; stroke-width: 2; }
-.ear-ossicles { fill: none; stroke: #e9d9b4; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.ear-tube { fill: none; stroke: #4a5a70; stroke-width: 6; stroke-linecap: round; }
-.ear-vestib ellipse { fill: none; stroke: #8fb3ff; stroke-width: 4; opacity: .8; }
-.ear-coch { fill: none; stroke: var(--tap-a); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-.ear-nerve { stroke: #f5e7a1; stroke-width: 4; opacity: .6; }
-.ear-waves path { fill: none; stroke: var(--sp); stroke-width: 2; opacity: .5; }
+/* oído por dentro: láminas ilustradas con puntos */
+.plate { margin: 0; align-self: center; flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; }
+.plate-inner { position: relative; height: 100%; max-height: calc(100svh - 58px - 330px); aspect-ratio: var(--plate-ar); background: #efe6d4; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 60px -30px rgba(0,0,0,.8); }
+.plate-dog .plate-inner { --plate-ar: 1100 / 1140; }
+.plate-human .plate-inner { --plate-ar: 1024 / 930; }
+.plate-inner img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; display: block; }
+.plate-dot { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; padding: 0; cursor: pointer;
+  border: 2px solid #fff; background: rgba(6,9,15,.55); box-shadow: 0 0 0 3px rgba(6,9,15,.25); transition: transform .15s, background-color .15s; }
+.plate-dot::after { content: ''; position: absolute; inset: 7px; border-radius: 50%; background: #fff; }
+.plate-dot:hover, .plate-dot:focus-visible { transform: scale(1.15); }
+.plate-dot.is-on { background: var(--sp); border-color: #06090f; box-shadow: 0 0 0 4px rgba(255,255,255,.85); }
+.plate-dot.is-on::after { background: #06090f; inset: 8px; }
+.plate-dot span { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--bone); background: rgba(6,9,15,.88); padding: 3px 8px; border-radius: 4px; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.plate-dot:hover span, .plate-dot:focus-visible span, .plate-dot.is-on span { opacity: 1; }
+@media (max-width: 1000px) { .plate-inner { height: auto; width: 100%; max-height: none; } }
+
+/* mascota en el pie */
+.footer-mascot { width: 150px; height: auto; margin-top: var(--s-5); filter: drop-shadow(0 10px 24px rgba(0,0,0,.5)); }
+.footer-legal { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); align-items: center; }
+.footer-legal a { color: var(--ash); text-decoration: none; }
+.footer-legal a:hover { color: var(--bone); }
+
+/* página legal */
+.legal-page { max-width: 760px; margin: 0 auto; padding: calc(58px + var(--s-7)) clamp(var(--s-4), 4vw, var(--s-7)) var(--s-8); }
+.legal-page h1 { font-size: clamp(32px, 4vw, 52px); font-stretch: 115%; font-weight: 800; letter-spacing: -.015em; }
+.legal-date { color: var(--ash); margin-top: var(--s-2); font-size: 14px; }
+.legal-page section { margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--line); scroll-margin-top: 80px; }
+.legal-page h2 { font-size: 26px; margin-bottom: var(--s-3); }
+.legal-page h3 { font-size: 16px; margin: var(--s-5) 0 var(--s-2); color: var(--tap-a); }
+.legal-page p { font-family: var(--f-read); font-size: 16px; line-height: 1.65; color: #c9d2df; margin-bottom: var(--s-3); }
+.legal-page a { color: var(--tap-a); }
+.legal-id { display: grid; grid-template-columns: max-content 1fr; gap: var(--s-2) var(--s-5); margin: 0; font-size: 15px; }
+.legal-id dt { color: var(--ash); }
+.legal-id dd { margin: 0; }
+.legal-body .footer { padding: var(--s-5) clamp(var(--s-4), 4vw, var(--s-7)); }
