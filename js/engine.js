@@ -12,7 +12,7 @@
   const COLOR_FRAG = `
     precision highp float;
     varying vec2 v_uv;
-    uniform sampler2D u_src;
+    uniform sampler2D u_src, u_heat;
     uniform mat3 u_cvd;
     uniform float u_sat, u_light, u_gain, u_depth, u_water, u_uv, u_time, u_flipY, u_mode;
     vec3 iron(float t){ t=clamp(t,0.,1.); return clamp(vec3(1.6*t-0.15, 2.0*t*t-0.35, 0.5*sin(t*3.1416*1.4)+ (t>0.85?(t-0.85)*5.:0.)),0.,1.); }
@@ -52,11 +52,7 @@
       }
       // Serpiente: calor estimado (el RGB no contiene temperatura; heurística ilustrativa)
       float heat = 0.0;
-      if (u_mode > 1.5) {
-        float lum = dot(s, vec3(0.299, 0.587, 0.114));
-        float warm = smoothstep(0.03, 0.22, s.r - max(s.g, s.b)) * smoothstep(0.1, 0.4, lum);
-        heat = clamp(0.12*lum + 0.9*warm, 0.0, 1.0);
-      }
+      if (u_mode > 1.5) heat = texture2D(u_heat, v_uv).r;
       // Dicromacia (Machado 2009, en RGB lineal)
       c = u_cvd * c;
 
@@ -88,6 +84,25 @@
         outc = mix(outc, outc*0.55 + uvTint*0.65, uvEst * u_uv);
       }
       gl_FragColor = vec4(outc, 1.0);
+    }`;
+
+  // Memoria térmica: el calor de cada píxel se enfría poco a poco, dejando estela
+  const HEAT_FRAG = `
+    precision highp float;
+    varying vec2 v_uv;
+    uniform sampler2D u_src, u_prev;
+    uniform float u_decay, u_aspect, u_brushR;
+    uniform vec3 u_brush; // x, y (uv), intensidad
+    void main(){
+      vec3 s = texture2D(u_src, vec2(v_uv.x, 1.0 - v_uv.y)).rgb;
+      float lum = dot(s, vec3(0.299, 0.587, 0.114));
+      float warm = smoothstep(0.03, 0.22, s.r - max(s.g, s.b)) * smoothstep(0.1, 0.4, lum);
+      float now = clamp(0.12*lum + 0.9*warm, 0.0, 1.0);
+      float prev = texture2D(u_prev, v_uv).r;
+      vec2 d = (v_uv - u_brush.xy) * vec2(u_aspect, 1.0);
+      float b = u_brush.z * exp(-dot(d, d) / (u_brushR * u_brushR));
+      float h = max(now, min(1.0, prev * u_decay + b));
+      gl_FragColor = vec4(h, now, 0.0, 1.0);
     }`;
 
   const BLUR_FRAG = `
@@ -197,6 +212,9 @@
       this.pColor = program(gl, COLOR_FRAG);
       this.pBlur = program(gl, BLUR_FRAG);
       this.pFinal = program(gl, FINAL_FRAG);
+      this.pHeat = program(gl, HEAT_FRAG);
+      this.heat = []; this.heatIdx = 0;
+      this.brush = null;
       const buf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
@@ -239,6 +257,8 @@
         this.fbos.forEach(f => { gl.deleteFramebuffer(f.fb); gl.deleteTexture(f.tex); });
         // 0,1,2: animal (color, blurH, blurV) · 3,4,5: humano
         this.fbos = [0,1,2,3,4,5].map(() => this._fbo(w, h));
+        this.heat.forEach(f => { gl.deleteFramebuffer(f.fb); gl.deleteTexture(f.tex); });
+        this.heat = [this._fbo(w, h), this._fbo(w, h)];
       }
       this.upload();
     }
@@ -256,6 +276,28 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.fb : null);
       gl.viewport(0, 0, this.w, this.h);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    clearHeat() {
+      const gl = this.gl;
+      this.heat.forEach(f => { gl.bindFramebuffer(gl.FRAMEBUFFER, f.fb); gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); });
+    }
+    _updateHeat(env) {
+      const gl = this.gl;
+      const prev = this.heat[this.heatIdx], next = this.heat[1 - this.heatIdx];
+      gl.useProgram(this.pHeat.p);
+      const u = this.pHeat.u;
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.src);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, prev.tex);
+      gl.uniform1i(u.u_src, 0); gl.uniform1i(u.u_prev, 1);
+      gl.uniform1f(u.u_decay, env.heatDecay ?? 0.994);
+      gl.uniform1f(u.u_aspect, this.w / this.h);
+      gl.uniform1f(u.u_brushR, 0.035);
+      const b = this.brush;
+      gl.uniform3f(u.u_brush, b ? b.x : -9, b ? 1 - b.y : -9, b ? (b.strength ?? 0.35) : 0);
+      this.brush = null;
+      this._draw(next);
+      gl.activeTexture(gl.TEXTURE0);
+      this.heatIdx = 1 - this.heatIdx;
     }
     _pipeline(cfg, env, base) {
       const gl = this.gl;
@@ -275,6 +317,11 @@
       gl.uniform1f(u.u_time, ((performance.now() - this.t0) / 1000) % 100);
       gl.uniform1f(u.u_flipY, 1);
       gl.uniform1f(u.u_mode, cfg.mode === 'bee' ? 1 : cfg.mode === 'thermal' ? 2 : 0);
+      if (cfg.mode === 'thermal') {
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.heat[this.heatIdx].tex);
+        gl.uniform1i(u.u_heat, 1);
+        gl.activeTexture(gl.TEXTURE0);
+      }
       this._draw(fColor);
       // desenfoque por agudeza
       const ppd = this.w / (env.sceneDeg || 16);
@@ -304,6 +351,7 @@
       const gl = this.gl;
       const human = env.left || { matrix: 'none', sat: 1, acuity: 60, gain: 1, streak: 0, periph: 0.1 };
       const split = env.split ?? 0;
+      if (animal.mode === 'thermal' || (env.left && env.left.mode === 'thermal')) this._updateHeat(env);
       const texA = this._pipeline(animal, env, 0);
       const texH = split > 0 ? this._pipeline(human, env, 3) : texA;
       gl.useProgram(this.pFinal.p);

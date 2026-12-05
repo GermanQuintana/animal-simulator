@@ -17,7 +17,7 @@
 
   const state = {
     species: 'dog', split: 0.5, compare: true, light: 1, sceneDeg: 16, depth: 3,
-    snell: false, uv: true, video: null, dirty: true, recording: null, sourceName: 'jardin'
+    snell: false, uv: true, heatDecay: 0.981, video: null, dirty: true, recording: null, sourceName: 'jardin'
   };
 
   // ---------- especies ----------
@@ -44,6 +44,7 @@
     W.Hearing.setSpecies(id);
     const note = { snake: 'Las serpientes oyen sobre todo vibraciones del suelo a través de la mandíbula.', bee: 'Las abejas no oyen como nosotros: sus antenas detectan el movimiento del aire a corta distancia.', fish: 'El pez dorado oye a través de la vejiga natatoria y siente el agua con la línea lateral.' }[id];
     $('hearingNote').textContent = note || 'Rango audible comparado. Con un vídeo con sonido verás su espectro en directo. La zona rayada queda fuera de lo que graba un micrófono normal.';
+    if (id === 'snake') engine.clearHeat();
     state.dirty = true;
   }
 
@@ -53,8 +54,9 @@
     state.video = el instanceof HTMLVideoElement ? el : null;
     state.sourceName = name || 'imagen';
     engine.setSource(el, 1600);
+    engine.clearHeat();
     smell.resize(canvas.width, canvas.height);
-    stage.style.aspectRatio = `${canvas.width} / ${canvas.height}`;
+    stage.style.setProperty('--ar', (canvas.width / canvas.height).toFixed(4));
     $('videoCtrl').hidden = !state.video;
     $('recVid').hidden = !state.video;
     $('exportNote').textContent = state.video ? 'La grabación incluye el sonido filtrado y termina al pulsar de nuevo o al acabar el vídeo.' : '';
@@ -85,7 +87,7 @@
       v.src = url; v.loop = true; v.playsInline = true; v.crossOrigin = 'anonymous';
       v.addEventListener('loadeddata', () => {
         useSource(v, base);
-        W.Hearing.attach(v); W.Hearing.resume();
+        W.Hearing.attach(v); W.Hearing.resume(); applyVolume();
         v.play().catch(() => {});
         $('playBtn').textContent = 'Pausar';
       }, { once: true });
@@ -112,6 +114,40 @@
     if (v.paused) { v.play(); $('playBtn').textContent = 'Pausar'; } else { v.pause(); $('playBtn').textContent = 'Reproducir'; }
   });
 
+  const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  function applyVolume() {
+    const v = $('volume').value / 100, muted = $('muteBtn').getAttribute('aria-pressed') === 'true';
+    W.Hearing.setVolume(v, muted);
+  }
+  $('volume').addEventListener('input', () => { $('muteBtn').setAttribute('aria-pressed', 'false'); $('muteBtn').textContent = 'Silenciar'; applyVolume(); });
+  $('muteBtn').addEventListener('click', () => {
+    const m = $('muteBtn').getAttribute('aria-pressed') !== 'true';
+    $('muteBtn').setAttribute('aria-pressed', String(m));
+    $('muteBtn').textContent = m ? 'Activar sonido' : 'Silenciar';
+    applyVolume();
+  });
+  let seeking = false;
+  $('seek').addEventListener('input', e => {
+    const v = state.video; if (!v || !v.duration) return;
+    seeking = true; v.currentTime = (e.target.value / 1000) * v.duration;
+  });
+  $('seek').addEventListener('change', () => { seeking = false; });
+  function updateTime() {
+    const v = state.video; if (!v || !v.duration) return;
+    if (!seeking) $('seek').value = Math.round(v.currentTime / v.duration * 1000);
+    $('vTime').textContent = `${fmtT(v.currentTime)} / ${fmtT(v.duration)}`;
+  }
+
+  // ejemplos de sonido fuera de nuestro rango
+  const exEl = $('soundExamples');
+  W.Hearing.EXAMPLES.forEach(ex => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'example';
+    b.innerHTML = `<b>${ex.label}</b><span>${ex.who}</span>`;
+    b.addEventListener('click', () => W.Hearing.playExample(ex));
+    exEl.appendChild(b);
+  });
+
   // ---------- comparación ----------
   const handle = $('splitHandle');
   function setSplit(v) {
@@ -126,9 +162,12 @@
     if (state.compare && downAt.onHandle) { dragging = true; stage.setPointerCapture(e.pointerId); }
   });
   stage.addEventListener('pointermove', e => {
-    if (!dragging) return;
     const r = canvas.getBoundingClientRect();
-    setSplit((e.clientX - r.left) / r.width);
+    if (dragging) { setSplit((e.clientX - r.left) / r.width); return; }
+    if (state.species === 'snake' && !smell.on) {
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      if (!state.compare || x >= state.split) engine.brush = { x, y, strength: e.buttons ? 0.5 : 0.3 };
+    }
   });
   stage.addEventListener('pointerup', e => {
     const r = canvas.getBoundingClientRect();
@@ -157,6 +196,11 @@
   });
   bind('depth', t => { state.depth = +t.value; $('depthOut').textContent = String(state.depth).replace('.', ',') + ' m'; });
   bind('snell', t => { state.snell = t.checked; });
+  bind('trail', t => {
+    const v = +t.value;
+    state.heatDecay = 0.96 + (v / 100) * 0.0385;
+    $('trailOut').textContent = v < 25 ? 'corta' : v < 70 ? 'media' : 'larga';
+  });
   bind('uv', t => { state.uv = t.checked; });
   bind('compare', t => { state.compare = t.checked; handle.hidden = !t.checked; });
   bind('earFilter', t => W.Hearing.setEnabled(t.checked));
@@ -167,7 +211,7 @@
     return {
       light: state.light, sceneDeg: state.sceneDeg, depth: state.depth,
       uv: state.uv ? 1 : 0, snell: state.snell && state.species === 'fish',
-      split: state.compare ? state.split : 0
+      split: state.compare ? state.split : 0, heatDecay: state.heatDecay
     };
   }
   let last = performance.now(), visible = true;
@@ -178,7 +222,8 @@
     if (!visible && !state.recording) return;
     const live = state.video && !state.video.paused;
     const nightNoise = state.light < 0.99;
-    if (state.dirty || live || nightNoise) {
+    if (state.video) updateTime();
+    if (state.dirty || live || nightNoise || state.species === 'snake') {
       engine.render(W.SenseEngine.configFor(S[state.species]), env());
       state.dirty = false;
     }

@@ -84,16 +84,22 @@
           </label>
           <div class="samples" id="samples" aria-label="Ejemplos"></div>
           <div class="video-ctrl" id="videoCtrl" hidden>
-            <button class="icon-btn" id="playBtn" type="button" aria-label="Pausar">Pausar</button>
+            <button class="icon-btn" id="playBtn" type="button">Pausar</button>
+            <input type="range" id="seek" class="seek" min="0" max="1000" value="0" aria-label="Posición del vídeo">
+            <span class="time" id="vTime">0:00</span>
+            <button class="icon-btn" id="muteBtn" type="button" aria-pressed="false">Silenciar</button>
+            <input type="range" id="volume" class="volume" min="0" max="100" value="80" aria-label="Volumen">
           </div>
         </div>
 
         <div class="hearing" id="hearingPanel">
           <div class="hearing-head">
             <h3>Oído</h3>
-            <p id="hearingNote">Rango audible comparado. Con un vídeo con sonido verás su espectro en directo.</p>
+            <p id="hearingNote"></p>
           </div>
           <canvas id="spectro" class="spectro" aria-label="Espectro de frecuencias con los rangos audibles"></canvas>
+          <p class="honest">El filtro solo puede quitar o realzar lo que el micrófono grabó, normalmente hasta unos 20 kHz. No añade ultrasonidos ni infrasonidos que no estén en la grabación, y tus altavoces tampoco podrían reproducirlos. Para oírlos, los ejemplos de abajo están transpuestos a una frecuencia audible.</p>
+          <div class="examples" id="soundExamples" aria-label="Ejemplos de sonidos fuera de nuestro rango"></div>
         </div>
       </div>
 
@@ -120,6 +126,13 @@
           <label class="toggle" data-only="fish">
             <input type="checkbox" id="snell">
             <span>Mirar hacia la superficie (ventana de Snell)</span>
+          </label>
+          <div class="ctrl-note" data-only="snake">
+            <p>Pasa el ratón o el dedo por la imagen: dejas un rastro de calor que se enfría poco a poco, como el de una presa que acaba de pasar. En un vídeo, todo lo caliente que se mueve deja estela.</p>
+          </div>
+          <label class="ctrl" data-only="snake">
+            <span class="ctrl-label">Persistencia del rastro <output id="trailOut">media</output></span>
+            <input type="range" id="trail" min="0" max="100" value="55">
           </label>
           <label class="toggle" data-only="bird">
             <input type="checkbox" id="uv" checked>

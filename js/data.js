@@ -240,8 +240,10 @@ WAIRUA.SPECIES = {
         body: [
           'Las víboras de foseta (como las de cascabel) tienen entre el ojo y la nariz una foseta loreal con una membrana muy fina que detecta radiación infrarroja de onda larga, la que emite un cuerpo caliente. Pitones y boas tienen fosetas labiales con la misma función.',
           'La información térmica llega al techo óptico y se superpone con la visual: una presa caliente destaca sobre un fondo frío incluso en total oscuridad. Su resolución es baja, como una imagen térmica desenfocada.',
+          'Ese sentido no solo ve cuerpos: también lee huellas. Donde una presa caliente ha estado sentada o ha pisado, el suelo conserva calor unos segundos o minutos. Las fosetas detectan contrastes de temperatura muy pequeños, del orden de milésimas de grado según los estudios clásicos, así que un rastro térmico reciente destaca sobre el suelo frío.',
           'Su visión de colores suele ser dicromática, y muchas especies tienen sensibilidad al ultravioleta.'
         ],
+        figure: 'heatTrail',
         behaviour: 'En terrarios, las fuentes de calor puntuales y las manos calientes son estímulos muy llamativos. Un calentador mal colocado puede provocar ataques al cristal o a objetos.'
       },
       oido: {
@@ -324,6 +326,7 @@ WAIRUA.SOURCES = [
   'Govardovskii VI et al. (2000). In search of the visual pigment template. Visual Neuroscience 17:509-528.',
   'Machado GM, Oliveira MM, Fernandes LAF (2009). A physiologically-based model for simulation of color vision deficiency. IEEE TVCG.',
   'Newman EA, Hartline PH (1982). The infrared «vision» of snakes. Scientific American 246:116-127.',
+  'Bullock TH, Diecke FPJ (1956). Properties of an infra-red receptor. J Physiol 134:47-87.',
   'Gracheva EO et al. (2010). Molecular basis of infrared detection by snakes. Nature 464:1006-1011.',
   'Peichl L (2005). Diversity of mammalian photoreceptor properties. Anat Rec.',
   'Peitsch D et al. (1992). The spectral input systems of hymenopteran insects. J Comp Physiol A 170:23-40.',

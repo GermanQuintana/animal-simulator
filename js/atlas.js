@@ -107,11 +107,35 @@
     </figure>`;
   }
 
+  function heatTrailSVG() {
+    const iron = t => {
+      const c = v => Math.round(255 * Math.max(0, Math.min(1, v)));
+      return `rgb(${c(1.6 * t - 0.15)},${c(2 * t * t - 0.35)},${c(0.5 * Math.sin(t * Math.PI * 1.4))})`;
+    };
+    let steps = '';
+    for (let i = 0; i < 9; i++) {
+      const x = 30 + i * 30, y = 70 + Math.sin(i * 0.9) * 14 + (i % 2 ? 9 : -9);
+      const t = 0.18 + (i / 8) * 0.72;
+      steps += `<ellipse cx="${x}" cy="${y}" rx="7" ry="5" fill="${iron(t)}" opacity="${0.35 + i / 12}"><title>hace ${Math.round((8 - i) * 7.5)} s</title></ellipse>`;
+    }
+    return `<figure class="trail-fig">
+      <svg viewBox="0 0 330 120" role="img" aria-label="Rastro térmico de unas pisadas: las más recientes brillan más">
+        <rect width="330" height="120" rx="10" fill="#120a24"/>
+        ${steps}
+        <circle cx="306" cy="66" r="16" fill="${iron(0.98)}"/>
+        <text x="20" y="112" class="axis">hace un minuto</text>
+        <text x="312" y="112" class="axis" text-anchor="end">ahora</text>
+      </svg>
+      <figcaption>Ejemplo ilustrativo: las huellas de un ratón se enfrían con el tiempo. En el simulador, pasa el ratón por la imagen con la serpiente seleccionada para dejar tu propio rastro.</figcaption>
+    </figure>`;
+  }
+
   // ---------- vista por especie ----------
   const viewSp = $('atlasSpecies');
   let curSp = 'dog';
   function renderSpecies() {
     const sp = S[curSp];
+    viewSp.style.setProperty('--sp', sp.color);
     const nav = ORDER.map(id => `<button type="button" role="tab" data-sp="${id}" aria-selected="${id === curSp}" style="--sp:${S[id].color}">${S[id].name}</button>`).join('');
     const cols = SENSES.map(([k, label]) => {
       const s = sp.senses[k];
@@ -119,6 +143,7 @@
         <h4 class="sense-kicker">${label}</h4>
         <h3>${s.title}</h3>
         ${s.body.map(p => `<p>${p}</p>`).join('')}
+        ${s.figure === 'heatTrail' ? heatTrailSVG() : ''}
         <aside class="behaviour"><h5>Qué cambia en su conducta</h5><p>${s.behaviour}</p></aside>
       </article>`;
     }).join('');
