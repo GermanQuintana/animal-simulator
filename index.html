@@ -171,6 +171,7 @@
         <h2 id="escuchaTitle">Escuchar como ellos</h2>
         <p id="hearingNote"></p>
       </div>
+      <div class="chip-row escucha-species" role="tablist" aria-label="Especie" id="escuchaSpecies"></div>
       <canvas id="spectro" class="spectro" aria-label="Espectro de frecuencias con los rangos audibles"></canvas>
       <p class="honest">El filtro solo puede quitar o realzar lo que el micrófono grabó, normalmente hasta unos 20 kHz. No añade ultrasonidos ni infrasonidos que no estén en la grabación, y tus altavoces tampoco podrían reproducirlos. Para oírlos, los ejemplos de abajo están transpuestos a una frecuencia audible.</p>
       <div class="examples" id="soundExamples" aria-label="Ejemplos de sonidos fuera de nuestro rango"></div>
@@ -232,37 +233,41 @@
     <div id="atlasSense" class="atlas-view" hidden></div>
   </section>
 
-  <!-- ============ APRENDE ============ -->
-  <section class="learn zone" id="aprende" aria-labelledby="ojoTitle" data-zone="El ojo">
-    <div class="section-head">
-      <h2 id="ojoTitle">El ojo por dentro</h2>
-      <p>La misma estructura básica, afinada para vidas distintas. Toca cada parte para ver qué cambia entre especies.</p>
+  <!-- ============ APRENDE: una zona, cuatro fichas en horizontal ============ -->
+  <section class="learn zone" id="aprende-zona" aria-labelledby="learnTitle" data-zone="Aprende">
+    <div class="learn-head">
+      <h2 id="learnTitle">Aprende</h2>
+      <div class="learn-tabs" role="tablist" aria-label="Temas">
+        <button type="button" role="tab" id="tab-aprende" aria-controls="aprende" aria-selected="true">El ojo</button>
+        <button type="button" role="tab" id="tab-daltonismo" aria-controls="daltonismo" aria-selected="false">Daltonismo</button>
+        <button type="button" role="tab" id="tab-coclea" aria-controls="coclea" aria-selected="false">La cóclea</button>
+        <button type="button" role="tab" id="tab-fronteras" aria-controls="fronteras" aria-selected="false">Devolver un sentido</button>
+      </div>
+      <div class="learn-arrows">
+        <button type="button" class="arrow-btn" data-dir="-1" aria-label="Tema anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="arrow-btn" data-dir="1" aria-label="Tema siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
     </div>
-    <div class="eye-layout" id="eyeModule"></div>
-  </section>
-
-  <section class="learn zone" id="daltonismo" aria-labelledby="cvdTitle" data-zone="Daltonismo">
-    <div class="section-head">
-      <h2 id="cvdTitle">Daltonismo: ver como un perro</h2>
-      <p>Muchas personas ven el mundo de forma parecida a un perro. ¿Encuentras el número? Cambia el tipo de visión y compruébalo.</p>
+    <div class="learn-viewport">
+      <div class="learn-track">
+      <article class="learn-slide" id="aprende" role="tabpanel" aria-labelledby="ojoTitle">
+        <div class="slide-head"><h3 id="ojoTitle">El ojo por dentro</h3><p>La misma estructura básica, afinada para vidas distintas. Toca cada parte para ver qué cambia entre especies.</p></div>
+        <div class="eye-layout" id="eyeModule"></div>
+      </article>
+      <article class="learn-slide" id="daltonismo" role="tabpanel" aria-labelledby="cvdTitle">
+        <div class="slide-head"><h3 id="cvdTitle">Daltonismo: ver como un perro</h3><p>Muchas personas ven el mundo de forma parecida a un perro. ¿Encuentras el número? Cambia el tipo de visión y compruébalo.</p></div>
+        <div class="cvd-layout" id="cvdModule"></div>
+      </article>
+      <article class="learn-slide" id="coclea" role="tabpanel" aria-labelledby="cochTitle">
+        <div class="slide-head"><h3 id="cochTitle">La cóclea, un piano enrollado</h3><p>Cada frecuencia hace vibrar un punto distinto de la cóclea: los agudos en la base, los graves en el vértice. Mueve el control y mira quién lo oye.</p></div>
+        <div class="coch-layout" id="cochModule"></div>
+      </article>
+      <article class="learn-slide" id="fronteras" role="tabpanel" aria-labelledby="frontTitle">
+        <div class="slide-head"><h3 id="frontTitle">Devolver un sentido</h3><p>Avances reales, con su estado a diciembre de 2026. Algunos ya se aplican en pacientes; otros siguen siendo una promesa.</p></div>
+        <div class="front-grid" id="frontModule"></div>
+      </article>
+      </div>
     </div>
-    <div class="cvd-layout" id="cvdModule"></div>
-  </section>
-
-  <section class="learn zone" id="coclea" aria-labelledby="cochTitle" data-zone="La cóclea">
-    <div class="section-head">
-      <h2 id="cochTitle">La cóclea, un piano enrollado</h2>
-      <p>Cada frecuencia hace vibrar un punto distinto de la cóclea: los agudos en la base, los graves en el vértice. Mueve el control y mira quién lo oye.</p>
-    </div>
-    <div class="coch-layout" id="cochModule"></div>
-  </section>
-
-  <section class="learn zone" id="fronteras" aria-labelledby="frontTitle" data-zone="Fronteras">
-    <div class="section-head">
-      <h2 id="frontTitle">Devolver un sentido</h2>
-      <p>Avances reales, con su estado a diciembre de 2026. Algunos ya se aplican en pacientes; otros siguen siendo una promesa.</p>
-    </div>
-    <div class="front-grid" id="frontModule"></div>
   </section>
 
   <footer class="footer zone" id="fuentes" data-zone="Fuentes">

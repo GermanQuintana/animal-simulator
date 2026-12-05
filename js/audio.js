@@ -211,22 +211,27 @@
       g.fillText(lbl, b > w * 0.6 ? b - 6 * d : a + 6 * d, axisY - 12 * d);
     }
 
-    // barras de rango
+    // barras de rango: etiqueta encima, alineada con el inicio de la barra
     const rows = [['human', 'Humano'], [H.species, S[H.species] ? S[H.species].name : '']];
     if (H.species === 'human') rows.pop();
+    g.font = `600 ${13 * d}px Archivo, sans-serif`;
     rows.forEach(([id, label], i) => {
       const sp = S[id]; if (!sp) return;
-      const y = 12 * d + i * 16 * d;
+      const y = 30 * d + i * 40 * d;
       const x0 = x(sp.hearing.min, w, pad), x1 = x(sp.hearing.max, w, pad);
       g.fillStyle = id === 'human' ? bone : sp.color;
       g.globalAlpha = id === 'human' ? 0.55 : 1;
-      g.fillRect(x0, y - 3 * d, x1 - x0, 6 * d);
+      g.fillRect(x0, y, x1 - x0, 8 * d);
       g.globalAlpha = 1;
       g.textAlign = 'left';
-      const txt = `${label}: ${fmt(sp.hearing.min)} a ${fmt(sp.hearing.max)}`;
-      const tx = Math.min(x1 + 8 * d, w - pad - g.measureText(txt).width);
-      g.fillText(txt, tx, y);
+      g.fillStyle = id === 'human' ? bone : sp.color;
+      g.fillText(`${label}  ${fmt(sp.hearing.min)} a ${fmt(sp.hearing.max)}`, x0, y - 10 * d);
     });
+    if (!live && !hl) {
+      g.font = `${12 * d}px Archivo, sans-serif`;
+      g.fillStyle = ash; g.textAlign = 'center';
+      g.fillText('Reproduce un vídeo con sonido en el simulador y aquí verás su espectro en directo.', x(300, w, pad), axisY - 30 * d);
+    }
   }
 
   H.drawStatic = function () { if (H.canvas) draw(false); };

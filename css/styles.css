@@ -410,7 +410,8 @@ html.paged .lab .panel { position: static; max-height: 100%; min-height: 0; }
 /* oído */
 html.paged .escucha { justify-content: center; }
 html.paged .escucha .hearing { margin: 0; border: 0; padding: 0; }
-.escucha .spectro { height: clamp(180px, 30vh, 320px); }
+.escucha .spectro { height: clamp(200px, 26vh, 280px); margin-top: var(--s-4); }
+.escucha-species { margin-top: var(--s-2); }
 
 /* atlas */
 html.paged .atlas .atlas-view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
@@ -431,9 +432,12 @@ html.paged .ficha .sp-figure svg { max-height: 22vh; }
 @media (min-width: 1000px) {
   #atlasSense .sense-block { display: grid; grid-template-columns: minmax(220px, .75fr) minmax(0, 2.25fr); column-gap: var(--s-7); align-items: start; }
 }
-html.paged #atlasSense .sense-block { flex: 1 1 auto; min-height: 0; }
+html.paged #atlasSense .sense-block { flex: 1 1 auto; min-height: 0; align-content: center; align-items: center; }
 html.paged #atlasSense .sb-fig { max-height: 100%; overflow: auto; scrollbar-width: thin; padding-right: var(--s-2); }
-html.paged #atlasSense .spec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3) var(--s-5); }
+html.paged #atlasSense .spec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5) var(--s-5); }
+html.paged #atlasSense .fov svg { width: 100%; max-width: 170px; }
+html.paged #atlasSense .fov-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4) var(--s-5); }
+html.paged #atlasSense .bars-svg { max-width: none; max-height: calc(100svh - 58px - 300px); }
 html.paged #atlasSense .sense-notes { border-top: 0; padding-top: 0; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 html.paged #atlasSense .sense-notes p { font-size: 14px; }
 
@@ -445,7 +449,6 @@ html.paged .sources { max-height: calc(100svh - 300px); overflow: auto; scrollba
 /* =====================================================================
    APRENDE
    ===================================================================== */
-html.paged .learn > div:last-child { flex: 1 1 auto; min-height: 0; }
 .learn .section-head { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 .learn .section-head h2 { font-size: clamp(30px, 3.2vw, 48px); }
 .learn .section-head p { font-size: 16px; }
@@ -591,3 +594,30 @@ html.paged .vet .vet-grid { flex: 1 1 auto; min-height: 0; align-items: stretch;
 html.paged .vet .vet-main { min-height: 0; display: flex; flex-direction: column; justify-content: center; }
 html.paged .vet .vet-panel { max-height: 100%; min-height: 0; }
 @media (max-width: 700px) { .ear-row { grid-template-columns: 70px minmax(0,1fr); } .ear-row span { grid-column: 2; text-align: left; } .ear-axis { margin: 0 0 0 calc(70px + var(--s-4)); } }
+
+/* Aprende: una zona con temas en horizontal */
+.learn-head { display: flex; align-items: center; gap: var(--s-4) var(--s-6); flex-wrap: wrap; margin-bottom: clamp(10px, 1.8vh, 20px); }
+.learn-head h2 { font-size: clamp(30px, 3.4vw, 52px); font-stretch: 118%; font-weight: 800; letter-spacing: -.015em; }
+.learn-tabs { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.learn-tabs button { background: none; border: 0; border-radius: 999px; padding: var(--s-2) var(--s-4); cursor: pointer; color: var(--ash); font-weight: 600; font-size: 15px; }
+.learn-tabs button:hover { color: var(--bone); }
+.learn-tabs button[aria-selected="true"] { background: rgba(31,209,232,.14); color: var(--tap-a); }
+.learn-arrows { display: flex; gap: var(--s-2); margin-left: auto; }
+.arrow-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); background: rgba(255,255,255,.04); cursor: pointer; display: grid; place-items: center; transition: border-color .15s, background-color .15s; }
+.arrow-btn:hover { border-color: rgba(31,209,232,.5); background: rgba(31,209,232,.08); }
+.arrow-btn svg { width: 20px; height: 20px; fill: none; stroke: var(--bone); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.learn-viewport { overflow: hidden; }
+.learn-track { display: flex; align-items: flex-start; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .learn-track { transition: none; } }
+.learn-slide { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.slide-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--s-6); align-items: baseline; margin-bottom: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.slide-head h3 { font-size: clamp(22px, 2vw, 30px); font-stretch: 110%; }
+.slide-head p { font-family: var(--f-read); font-size: 16px; line-height: 1.55; color: var(--ash); max-width: 62ch; }
+@media (max-width: 820px) { .slide-head { grid-template-columns: 1fr; gap: var(--s-2); } .learn-arrows { margin-left: 0; } }
+html.paged .learn .learn-viewport { flex: 1 1 auto; min-height: 0; }
+html.paged .learn .learn-track { height: 100%; align-items: stretch; }
+html.paged .learn .learn-slide { height: 100%; min-height: 0; }
+html.paged .learn .learn-slide > div:last-child { flex: 1 1 auto; min-height: 0; }
+html.paged .learn .eye-svg { max-height: calc(100svh - 58px - 330px); }
+html.paged .learn .cvd-canvas { max-height: calc(100svh - 58px - 360px); }
+html.paged .learn .coch-svg { max-height: calc(100svh - 58px - 300px); }

@@ -325,7 +325,7 @@
           <span class="ctrl-hint" id="cochHint"></span>
         </div>
         <ul class="coch-list" id="cochList">${ids.map(id => `<li data-id="${id}" style="--sp:${S[id].color}"><b>${S[id].name}</b><i><s></s></i><span>${fmtHz(S[id].hearing.min)} a ${fmtHz(S[id].hearing.max)}</span></li>`).join('')}</ul>
-        <p class="fig-note">Dentro de la cóclea unas 3.500 células ciliadas internas convierten la vibración en señal nerviosa. Si falla una sola proteína de su sinapsis, la otoferlina, el oído no transmite nada: es la sordera que hoy trata la primera terapia génica aprobada (ver Fronteras).</p>
+        <p class="fig-note">Dentro de la cóclea unas 3.500 células ciliadas internas convierten la vibración en señal nerviosa. Si falla una sola proteína de su sinapsis, la otoferlina, el oído no transmite nada: es la sordera que hoy trata la primera terapia génica aprobada (ver «Devolver un sentido»).</p>
       </div>`;
 
     const range = host.querySelector('#cochRange');
@@ -425,8 +425,69 @@
       </article>`).join('');
   }
 
+  /* =====================================================================
+     NAVEGACIÓN HORIZONTAL ENTRE TEMAS
+     ===================================================================== */
+  function initSlider() {
+    const zone = $('aprende-zona');
+    if (!zone) return;
+    const slides = Array.from(zone.querySelectorAll('.learn-slide'));
+    const tabs = Array.from(zone.querySelectorAll('.learn-tabs [role="tab"]'));
+    const track = zone.querySelector('.learn-track');
+    let cur = 0, lastX = 0;
+    function show(i, focusTab) {
+      cur = (i + slides.length) % slides.length;
+      track.style.transform = `translateX(${-cur * 100}%)`;
+      slides.forEach((s, k) => { const on = k === cur; s.classList.toggle('is-active', on); s.inert = !on; s.setAttribute('aria-hidden', on ? 'false' : 'true'); });
+      tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === cur ? 'true' : 'false'); t.tabIndex = k === cur ? 0 : -1; });
+      if (focusTab) tabs[cur].focus();
+    }
+    tabs.forEach((t, k) => t.addEventListener('click', () => show(k)));
+    zone.querySelector('.learn-tabs').addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1, true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1, true); }
+    });
+    zone.querySelectorAll('.arrow-btn').forEach(b => b.addEventListener('click', () => show(cur + Number(b.dataset.dir))));
+    // flechas del teclado cuando la zona está en pantalla
+    window.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || (t.getAttribute && t.getAttribute('role') === 'slider')) || zone.contains(t) && t.closest('.learn-tabs')) return;
+      const r = zone.getBoundingClientRect();
+      if (Math.abs(r.top) > window.innerHeight * 0.3) return;
+      e.preventDefault(); show(cur + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    // deslizamiento horizontal con el panel táctil o el dedo
+    zone.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaX) < 20 || Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.5) return;
+      e.preventDefault();
+      const now = performance.now(); const gap = now - lastX; lastX = now;
+      if (gap < 300) return;
+      show(cur + (e.deltaX > 0 ? 1 : -1));
+    }, { passive: false });
+    let tx = null, ty = null;
+    zone.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+    zone.addEventListener('touchend', e => {
+      if (tx == null) return;
+      const dx = tx - e.changedTouches[0].clientX, dy = ty - e.changedTouches[0].clientY; tx = null;
+      if (e.target.closest('input, .split-handle')) return;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) show(cur + (dx > 0 ? 1 : -1));
+    });
+    // enlaces a un tema concreto (#daltonismo, #coclea…)
+    const byId = id => slides.findIndex(s => s.id === id);
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const k = byId(a.getAttribute('href').slice(1));
+      if (k >= 0) show(k);
+    });
+    show(Math.max(0, byId(location.hash.slice(1))));
+    W.learn = { show };
+  }
+
   initEye();
   initCVD();
   initCochlea();
   initFront();
+  initSlider();
 })();

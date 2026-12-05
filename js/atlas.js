@@ -48,26 +48,26 @@
     </svg>`;
   }
 
-  function barsSVG(rows, { max, unit, log, w = 640 } = {}) {
-    const rowH = 34, h = rows.length * rowH + 8, labelW = 96;
+  function barsSVG(rows, { max, unit, log, w = 640, rowH = 34 } = {}) {
+    const h = rows.length * rowH + 8, labelW = 96, bh = Math.round(rowH * 0.42), ty = Math.round(rowH / 2) + 4, by = Math.round((rowH - bh) / 2);
     const sc = v => log ? Math.log10(v) / Math.log10(max) : v / max;
     return `<svg viewBox="0 0 ${w} ${h}" class="bars-svg" role="img">` + rows.map((r, i) => {
       const y = i * rowH + 6;
       const sp = S[r.id];
       if (r.value == null) {
-        return `<text x="0" y="${y + 15}" class="bar-label">${sp.name}</text>
-          <text x="${labelW}" y="${y + 15}" class="bar-na">sin dato comparable</text>`;
+        return `<text x="0" y="${y + ty}" class="bar-label">${sp.name}</text>
+          <text x="${labelW}" y="${y + ty}" class="bar-na">sin dato comparable</text>`;
       }
       const bw = Math.max(2, sc(r.value) * (w - labelW - 120));
-      return `<text x="0" y="${y + 15}" class="bar-label">${sp.name}</text>
-        <rect x="${labelW}" y="${y + 4}" width="${bw.toFixed(1)}" height="14" fill="${r.id === 'human' ? 'var(--bone)' : sp.color}" ${r.id === 'human' ? 'opacity=".55"' : ''}/>
-        <text x="${labelW + bw + 8}" y="${y + 15}" class="bar-value">${r.text || nf.format(r.value) + (unit ? ' ' + unit : '')}</text>`;
+      return `<text x="0" y="${y + ty}" class="bar-label">${sp.name}</text>
+        <rect x="${labelW}" y="${y + by}" width="${bw.toFixed(1)}" height="${bh}" fill="${r.id === 'human' ? 'var(--bone)' : sp.color}" ${r.id === 'human' ? 'opacity=".55"' : ''}/>
+        <text x="${labelW + bw + 8}" y="${y + ty}" class="bar-value">${r.text || nf.format(r.value) + (unit ? ' ' + unit : '')}</text>`;
     }).join('') + `</svg>`;
   }
 
   function rangeSVG(w = 760) {
     const ids = ['human', ...ORDER];
-    const rowH = 34, top = 8, labelW = 96, valW = 150, h = ids.length * rowH + top + 26;
+    const rowH = 44, top = 8, labelW = 96, valW = 150, h = ids.length * rowH + top + 26;
     const lo = 10, hi = 100000, right = w - valW;
     const X = f => labelW + (Math.log10(f) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * (right - labelW - 10);
     const hx0 = X(20), hx1 = X(20000);
@@ -80,9 +80,9 @@
     ids.forEach((id, i) => {
       const sp = S[id], y = top + i * rowH;
       const x0 = X(sp.hearing.min), x1 = X(sp.hearing.max);
-      s += `<text x="0" y="${y + 15}" class="bar-label">${sp.name}</text>
-        <rect x="${x0}" y="${y + 4}" width="${x1 - x0}" height="14" fill="${id === 'human' ? 'var(--bone)' : sp.color}" ${id === 'human' ? 'opacity=".55"' : ''}/>
-        <text x="${w}" y="${y + 15}" class="bar-value" text-anchor="end">${fmtHz(sp.hearing.min)} a ${fmtHz(sp.hearing.max)}</text>`;
+      s += `<text x="0" y="${y + 24}" class="bar-label">${sp.name}</text>
+        <rect x="${x0}" y="${y + 12}" width="${x1 - x0}" height="18" fill="${id === 'human' ? 'var(--bone)' : sp.color}" ${id === 'human' ? 'opacity=".55"' : ''}/>
+        <text x="${w}" y="${y + 24}" class="bar-value" text-anchor="end">${fmtHz(sp.hearing.min)} a ${fmtHz(sp.hearing.max)}</text>`;
     });
     return s + '</svg>';
   }
@@ -176,13 +176,13 @@
   const PARTS = {
     vista: [
       ['Color', 'Qué parte del espectro capta cada uno', 'Cada curva es un tipo de fotorreceptor. Más curvas no significa sin más «ver más colores», pero sí distinguir mezclas que para otros son idénticas. A la izquierda de la línea discontinua está el ultravioleta, invisible para nosotros.',
-        () => `<div class="spec-grid">${ALL.map(id => `<figure><figcaption><b>${S[id].name}</b> ${S[id].vision.type}</figcaption>${spectrumSVG(id, { w: 300, h: 110, ghost: id !== 'human' })}</figure>`).join('')}</div>`],
+        () => `<div class="spec-grid">${ALL.map(id => `<figure><figcaption><b>${S[id].name}</b> ${S[id].vision.type}</figcaption>${spectrumSVG(id, { w: 300, h: 150, ghost: id !== 'human' })}</figure>`).join('')}</div>`],
       ['Agudeza', 'Agudeza visual', 'Ciclos por grado: cuántas líneas alternas distingue en un grado de campo visual. Las rapaces superan los 100; un perro ve a unos seis metros lo que nosotros a veinte.',
-        () => barsSVG(ALL.map(id => ({ id, value: S[id].vision.acuity })), { max: 60, unit: 'c/°' })],
+        () => barsSVG(ALL.map(id => ({ id, value: S[id].vision.acuity })), { max: 60, unit: 'c/°', rowH: 46 })],
       ['Campo visual', 'Campo visual visto desde arriba', 'En claro, el campo total; en intenso, la zona binocular, donde ven con los dos ojos a la vez y calculan mejor la distancia. Las presas ganan campo; los cazadores, profundidad.',
         () => `<div class="fov-grid">${ALL.map(fovSVG).join('')}</div>`],
       ['Parpadeo', 'Frecuencia de fusión del parpadeo', 'Por encima de este valor, una luz que parpadea se percibe continua. Un fluorescente puede parecerle una luz estroboscópica a un animal más rápido que nosotros.',
-        () => barsSVG(ALL.map(id => ({ id, value: S[id].vision.flicker, text: S[id].vision.flicker ? '≈' + S[id].vision.flicker + ' Hz' : null })), { max: 220 })]
+        () => barsSVG(ALL.map(id => ({ id, value: S[id].vision.flicker, text: S[id].vision.flicker ? '≈' + S[id].vision.flicker + ' Hz' : null })), { max: 220, rowH: 46 })]
     ],
     oido: [
       ['Rango', 'Rango auditivo', 'Escala logarítmica. La banda clara marca lo que oímos los humanos. Perro, gato y caballo entran de lleno en el ultrasonido; aves, peces y serpientes viven en frecuencias bajas y medias.', () => rangeSVG()],
@@ -190,9 +190,9 @@
     ],
     olfato: [
       ['Genes', 'Genes de receptores olfativos funcionales', 'Una medida del repertorio de olores que puede reconocer una especie, no de su sensibilidad.',
-        () => barsSVG(ALL.map(id => ({ id, value: S[id].smell.orGenes, text: S[id].smell.orGenes ? '≈' + nf.format(S[id].smell.orGenes) : null })), { max: 1100 })],
+        () => barsSVG(ALL.map(id => ({ id, value: S[id].smell.orGenes, text: S[id].smell.orGenes ? '≈' + nf.format(S[id].smell.orGenes) : null })), { max: 1100, rowH: 46 })],
       ['Epitelio', 'Superficie del epitelio olfativo', 'El perro detecta concentraciones miles de veces menores que nosotros gracias, sobre todo, a esta superficie y a cómo mueve el aire al olfatear.',
-        () => barsSVG(['human', 'dog', 'cat'].map(id => ({ id, value: S[id].smell.epithelium, text: '≈' + S[id].smell.epithelium + ' cm²' })), { max: 180 })],
+        () => barsSVG(['human', 'dog', 'cat'].map(id => ({ id, value: S[id].smell.epithelium, text: '≈' + S[id].smell.epithelium + ' cm²' })), { max: 180, rowH: 56 })],
       ['En la conducta', 'Qué cambia en su conducta', 'El olfato ordena su mundo social: quién pasó, cuándo y en qué estado.', () => notes('olfato')]
     ]
   };

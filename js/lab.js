@@ -31,8 +31,15 @@
     tabs.appendChild(b);
   });
 
+  const earTabs = $('escuchaSpecies');
+  if (earTabs) {
+    earTabs.innerHTML = W.ORDER.map(id => `<button type="button" role="tab" class="chip" data-sp="${id}" style="--sp:${S[id].color}">${S[id].name}</button>`).join('');
+    earTabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setSpecies(b.dataset.sp)));
+  }
+
   function setSpecies(id) {
     state.species = id;
+    if (earTabs) earTabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.sp === id ? 'true' : 'false'));
     const sp = S[id];
     tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.sp === id ? 'true' : 'false'));
     document.documentElement.style.setProperty('--sp', sp.color);
