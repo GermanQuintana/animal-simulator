@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <nav class="zone-dots" id="zoneDots" aria-label="Secciones de la página"></nav>
 
   <header class="topbar">
     <a class="brand" href="#inicio" aria-label="WAIRUA Animal Simulator, inicio">
@@ -19,12 +20,13 @@
     <nav class="topnav" aria-label="Secciones">
       <a href="#laboratorio">Simulador</a>
       <a href="#atlas">Atlas sensorial</a>
+      <a href="#aprende">Aprende</a>
       <a href="#fuentes">Fuentes</a>
     </nav>
   </header>
 
   <!-- ============ HERO ============ -->
-  <section class="hero" id="inicio" aria-label="Presentación">
+  <section class="hero zone" id="inicio" aria-label="Presentación" data-zone="Inicio">
     <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
     <div class="hero-shade" aria-hidden="true"></div>
 
@@ -55,7 +57,7 @@
   </section>
 
   <!-- ============ LABORATORIO ============ -->
-  <section class="lab" id="laboratorio" aria-labelledby="labTitle">
+  <section class="lab zone" id="laboratorio" aria-labelledby="labTitle" data-zone="Simulador">
     <div class="section-head">
       <h2 id="labTitle">Simulador</h2>
       <p>Elige una imagen, un vídeo o un ejemplo. Arrastra la línea para comparar con la visión humana.</p>
@@ -92,15 +94,6 @@
           </div>
         </div>
 
-        <div class="hearing" id="hearingPanel">
-          <div class="hearing-head">
-            <h3>Oído</h3>
-            <p id="hearingNote"></p>
-          </div>
-          <canvas id="spectro" class="spectro" aria-label="Espectro de frecuencias con los rangos audibles"></canvas>
-          <p class="honest">El filtro solo puede quitar o realzar lo que el micrófono grabó, normalmente hasta unos 20 kHz. No añade ultrasonidos ni infrasonidos que no estén en la grabación, y tus altavoces tampoco podrían reproducirlos. Para oírlos, los ejemplos de abajo están transpuestos a una frecuencia audible.</p>
-          <div class="examples" id="soundExamples" aria-label="Ejemplos de sonidos fuera de nuestro rango"></div>
-        </div>
       </div>
 
       <aside class="panel" aria-label="Ajustes">
@@ -170,8 +163,21 @@
     </div>
   </section>
 
+  <!-- ============ OÍDO ============ -->
+  <section class="escucha zone" id="escucha" aria-labelledby="escuchaTitle" data-zone="Oído">
+        <div class="hearing" id="hearingPanel">
+      <div class="section-head">
+        <h2 id="escuchaTitle">Escuchar como ellos</h2>
+        <p id="hearingNote"></p>
+      </div>
+      <canvas id="spectro" class="spectro" aria-label="Espectro de frecuencias con los rangos audibles"></canvas>
+      <p class="honest">El filtro solo puede quitar o realzar lo que el micrófono grabó, normalmente hasta unos 20 kHz. No añade ultrasonidos ni infrasonidos que no estén en la grabación, y tus altavoces tampoco podrían reproducirlos. Para oírlos, los ejemplos de abajo están transpuestos a una frecuencia audible.</p>
+      <div class="examples" id="soundExamples" aria-label="Ejemplos de sonidos fuera de nuestro rango"></div>
+    </div>
+  </section>
+
   <!-- ============ ATLAS ============ -->
-  <section class="atlas" id="atlas" aria-labelledby="atlasTitle">
+  <section class="atlas zone" id="atlas" aria-labelledby="atlasTitle" data-zone="Atlas">
     <div class="section-head atlas-head">
       <div>
         <h2 id="atlasTitle">Atlas sensorial</h2>
@@ -187,7 +193,40 @@
     <div id="atlasSense" class="atlas-view" hidden></div>
   </section>
 
-  <footer class="footer" id="fuentes">
+  <!-- ============ APRENDE ============ -->
+  <section class="learn zone" id="aprende" aria-labelledby="ojoTitle" data-zone="El ojo">
+    <div class="section-head">
+      <h2 id="ojoTitle">El ojo por dentro</h2>
+      <p>La misma estructura básica, afinada para vidas distintas. Toca cada parte para ver qué cambia entre especies.</p>
+    </div>
+    <div class="eye-layout" id="eyeModule"></div>
+  </section>
+
+  <section class="learn zone" id="daltonismo" aria-labelledby="cvdTitle" data-zone="Daltonismo">
+    <div class="section-head">
+      <h2 id="cvdTitle">Daltonismo: ver como un perro</h2>
+      <p>Muchas personas ven el mundo de forma parecida a un perro. ¿Encuentras el número? Cambia el tipo de visión y compruébalo.</p>
+    </div>
+    <div class="cvd-layout" id="cvdModule"></div>
+  </section>
+
+  <section class="learn zone" id="coclea" aria-labelledby="cochTitle" data-zone="La cóclea">
+    <div class="section-head">
+      <h2 id="cochTitle">La cóclea, un piano enrollado</h2>
+      <p>Cada frecuencia hace vibrar un punto distinto de la cóclea: los agudos en la base, los graves en el vértice. Mueve el control y mira quién lo oye.</p>
+    </div>
+    <div class="coch-layout" id="cochModule"></div>
+  </section>
+
+  <section class="learn zone" id="fronteras" aria-labelledby="frontTitle" data-zone="Fronteras">
+    <div class="section-head">
+      <h2 id="frontTitle">Devolver un sentido</h2>
+      <p>Avances reales, con su estado a diciembre de 2026. Algunos ya se aplican en pacientes; otros siguen siendo una promesa.</p>
+    </div>
+    <div class="front-grid" id="frontModule"></div>
+  </section>
+
+  <footer class="footer zone" id="fuentes" data-zone="Fuentes">
     <div class="footer-cols">
       <div>
         <img class="footer-logo" src="assets/brand/logo_full_dark.png" alt="wairua">
@@ -212,5 +251,7 @@
   <script src="js/smell.js"></script>
   <script src="js/lab.js"></script>
   <script src="js/atlas.js"></script>
+  <script src="js/learn.js"></script>
+  <script src="js/pager.js"></script>
 </body>
 </html>

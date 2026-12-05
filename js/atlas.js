@@ -167,57 +167,48 @@
     viewSp.querySelector('[data-try]').addEventListener('click', () => W.lab && W.lab.setSpecies(curSp));
   }
 
-  // ---------- vista por sentido ----------
+  // ---------- vista por sentido: un bloque cada vez ----------
   const viewSe = $('atlasSense');
   let curSense = 'vista';
+  const curPart = { vista: 0, oido: 0, olfato: 0 };
+  const ALL = ['human', ...ORDER];
+  const notes = k => `<div class="sense-notes">${ORDER.map(id => `<div><h4 style="color:${S[id].color}">${S[id].name}</h4><p>${S[id].senses[k].behaviour}</p></div>`).join('')}</div>`;
+  const PARTS = {
+    vista: [
+      ['Color', 'Qué parte del espectro capta cada uno', 'Cada curva es un tipo de fotorreceptor. Más curvas no significa sin más «ver más colores», pero sí distinguir mezclas que para otros son idénticas. A la izquierda de la línea discontinua está el ultravioleta, invisible para nosotros.',
+        () => `<div class="spec-grid">${ALL.map(id => `<figure><figcaption><b>${S[id].name}</b> ${S[id].vision.type}</figcaption>${spectrumSVG(id, { w: 300, h: 110, ghost: id !== 'human' })}</figure>`).join('')}</div>`],
+      ['Agudeza', 'Agudeza visual', 'Ciclos por grado: cuántas líneas alternas distingue en un grado de campo visual. Las rapaces superan los 100; un perro ve a unos seis metros lo que nosotros a veinte.',
+        () => barsSVG(ALL.map(id => ({ id, value: S[id].vision.acuity })), { max: 60, unit: 'c/°' })],
+      ['Campo visual', 'Campo visual visto desde arriba', 'En claro, el campo total; en intenso, la zona binocular, donde ven con los dos ojos a la vez y calculan mejor la distancia. Las presas ganan campo; los cazadores, profundidad.',
+        () => `<div class="fov-grid">${ALL.map(fovSVG).join('')}</div>`],
+      ['Parpadeo', 'Frecuencia de fusión del parpadeo', 'Por encima de este valor, una luz que parpadea se percibe continua. Un fluorescente puede parecerle una luz estroboscópica a un animal más rápido que nosotros.',
+        () => barsSVG(ALL.map(id => ({ id, value: S[id].vision.flicker, text: S[id].vision.flicker ? '≈' + S[id].vision.flicker + ' Hz' : null })), { max: 220 })]
+    ],
+    oido: [
+      ['Rango', 'Rango auditivo', 'Escala logarítmica. La banda clara marca lo que oímos los humanos. Perro, gato y caballo entran de lleno en el ultrasonido; aves, peces y serpientes viven en frecuencias bajas y medias.', () => rangeSVG()],
+      ['En la conducta', 'Qué cambia en su conducta', 'Lo que oyen explica reacciones que a nosotros nos parecen sin motivo.', () => notes('oido')]
+    ],
+    olfato: [
+      ['Genes', 'Genes de receptores olfativos funcionales', 'Una medida del repertorio de olores que puede reconocer una especie, no de su sensibilidad.',
+        () => barsSVG(ALL.map(id => ({ id, value: S[id].smell.orGenes, text: S[id].smell.orGenes ? '≈' + nf.format(S[id].smell.orGenes) : null })), { max: 1100 })],
+      ['Epitelio', 'Superficie del epitelio olfativo', 'El perro detecta concentraciones miles de veces menores que nosotros gracias, sobre todo, a esta superficie y a cómo mueve el aire al olfatear.',
+        () => barsSVG(['human', 'dog', 'cat'].map(id => ({ id, value: S[id].smell.epithelium, text: '≈' + S[id].smell.epithelium + ' cm²' })), { max: 180 })],
+      ['En la conducta', 'Qué cambia en su conducta', 'El olfato ordena su mundo social: quién pasó, cuándo y en qué estado.', () => notes('olfato')]
+    ]
+  };
   function renderSense() {
     const nav = SENSES.map(([k, l]) => `<button type="button" role="tab" data-se="${k}" aria-selected="${k === curSense}">${l}</button>`).join('');
-    let body = '';
-    if (curSense === 'vista') {
-      body = `
-        <div class="sense-block">
-          <h3>Color: qué parte del espectro capta cada uno</h3>
-          <p class="block-lede">Cada curva es un tipo de fotorreceptor. Más curvas no significa «ver más colores» sin más, pero sí poder distinguir mezclas que para otros son idénticas. A la izquierda de la línea discontinua está el ultravioleta, invisible para nosotros.</p>
-          <div class="spec-grid">${['human', ...ORDER].map(id => `<figure><figcaption><b>${S[id].name}</b> ${S[id].vision.type}</figcaption>${spectrumSVG(id, { w: 300, h: 120, ghost: id !== 'human' })}</figure>`).join('')}</div>
-        </div>
-        <div class="sense-block">
-          <h3>Agudeza visual</h3>
-          <p class="block-lede">Ciclos por grado: cuántas líneas alternas distingue en un grado de campo visual. Las rapaces superan los 100.</p>
-          ${barsSVG(['human', ...ORDER].map(id => ({ id, value: S[id].vision.acuity })), { max: 60, unit: 'c/°' })}
-        </div>
-        <div class="sense-block">
-          <h3>Campo visual visto desde arriba</h3>
-          <p class="block-lede">En claro, el campo total; en intenso, la zona binocular, donde ven con los dos ojos a la vez y calculan mejor la distancia.</p>
-          <div class="fov-grid">${['human', ...ORDER].map(fovSVG).join('')}</div>
-        </div>
-        <div class="sense-block">
-          <h3>Velocidad: frecuencia de fusión del parpadeo</h3>
-          <p class="block-lede">Por encima de este valor, una luz que parpadea se percibe continua. Una pantalla o un fluorescente puede parecerle una luz estroboscópica a un animal más rápido que nosotros.</p>
-          ${barsSVG(['human', ...ORDER].map(id => ({ id, value: S[id].vision.flicker, text: S[id].vision.flicker ? '≈' + S[id].vision.flicker + ' Hz' : null })), { max: 220 })}
-        </div>`;
-    } else if (curSense === 'oido') {
-      body = `
-        <div class="sense-block">
-          <h3>Rango auditivo</h3>
-          <p class="block-lede">Escala logarítmica. La banda clara marca lo que oímos los humanos. Perro, gato y caballo entran de lleno en el ultrasonido; aves, peces y serpientes viven en frecuencias bajas y medias.</p>
-          ${rangeSVG()}
-        </div>
-        <div class="sense-notes">${ORDER.map(id => `<div><h4 style="color:${S[id].color}">${S[id].name}</h4><p>${S[id].senses.oido.behaviour}</p></div>`).join('')}</div>`;
-    } else {
-      body = `
-        <div class="sense-block">
-          <h3>Genes de receptores olfativos funcionales</h3>
-          <p class="block-lede">Una medida del repertorio de olores que puede reconocer una especie, no de su sensibilidad. El perro detecta concentraciones miles de veces menores que nosotros gracias, sobre todo, a la superficie de su epitelio y a cómo mueve el aire al olfatear.</p>
-          ${barsSVG(['human', ...ORDER].map(id => ({ id, value: S[id].smell.orGenes, text: S[id].smell.orGenes ? '≈' + nf.format(S[id].smell.orGenes) : null })), { max: 1100 })}
-        </div>
-        <div class="sense-block">
-          <h3>Superficie del epitelio olfativo</h3>
-          ${barsSVG(['human', 'dog', 'cat'].map(id => ({ id, value: S[id].smell.epithelium, text: '≈' + S[id].smell.epithelium + ' cm²' })), { max: 180 })}
-        </div>
-        <div class="sense-notes">${ORDER.map(id => `<div><h4 style="color:${S[id].color}">${S[id].name}</h4><p>${S[id].senses.olfato.behaviour}</p></div>`).join('')}</div>`;
-    }
-    viewSe.innerHTML = `<div class="se-nav" role="tablist" aria-label="Sentido">${nav}</div>${body}`;
-    viewSe.querySelectorAll('.se-nav button').forEach(b => b.addEventListener('click', () => { curSense = b.dataset.se; renderSense(); }));
+    const parts = PARTS[curSense], i = curPart[curSense], [, title, lede, fig] = parts[i];
+    const sub = parts.map(([l], j) => `<button type="button" role="tab" data-part="${j}" aria-selected="${j === i}">${l}</button>`).join('');
+    viewSe.innerHTML = `
+      <div class="se-bar"><div class="se-nav" role="tablist" aria-label="Sentido">${nav}</div>
+        <div class="part-nav" role="tablist" aria-label="Apartado">${sub}</div></div>
+      <div class="sense-block" role="tabpanel">
+        <div class="sb-text"><h3>${title}</h3><p class="block-lede">${lede}</p></div>
+        <div class="sb-fig">${fig()}</div>
+      </div>`;
+    viewSe.querySelectorAll('.se-nav button').forEach(b => b.addEventListener('click', () => { curSense = b.dataset.se; renderSense(); viewSe.querySelector(`[data-se="${curSense}"]`).focus(); }));
+    viewSe.querySelectorAll('.part-nav button').forEach(b => b.addEventListener('click', () => { curPart[curSense] = +b.dataset.part; renderSense(); viewSe.querySelector(`[data-part="${b.dataset.part}"]`).focus(); }));
   }
 
   // ---------- conmutador ----------
