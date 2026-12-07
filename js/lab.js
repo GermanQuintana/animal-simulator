@@ -89,7 +89,9 @@
     if (!file) return;
     const url = URL.createObjectURL(file);
     const base = file.name.replace(/\.[^.]+$/, '');
-    if (file.type.startsWith('video/')) {
+    /* Algunas galerías de Android entregan el archivo sin tipo: se deduce por la extensión. */
+    const kind = W.fileKind(file);
+    if (kind === 'video') {
       const v = document.createElement('video');
       v.src = url; v.loop = true; v.playsInline = true; v.crossOrigin = 'anonymous';
       v.addEventListener('loadeddata', () => {
@@ -99,9 +101,10 @@
         $('playBtn').textContent = 'Pausar';
       }, { once: true });
       v.addEventListener('ended', () => stopRecording());
-    } else if (file.type.startsWith('image/')) {
+    } else if (kind === 'image') {
       const img = new Image();
       img.onload = () => useSource(img, base);
+      img.onerror = () => { $('exportNote').textContent = 'No se pudo abrir esa foto. Si es HEIC, prueba a enviarla como JPG.'; };
       img.src = url;
     } else {
       $('exportNote').textContent = 'Ese archivo no es una imagen ni un vídeo. Prueba con JPG, PNG, WEBP, MP4 o WEBM.';

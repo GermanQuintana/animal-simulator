@@ -161,7 +161,7 @@
   W.loadSample(W.SAMPLES.find(s => s.id === 'garden')).then(useSource);
   $('vetFile').addEventListener('change', e => {
     const f = e.target.files && e.target.files[0];
-    if (!f || !f.type.startsWith('image/')) return;
+    if (!f || W.fileKind(f) !== 'image') return;
     const img = new Image();
     img.onload = () => { useSource(img); URL.revokeObjectURL(img.src); };
     img.src = URL.createObjectURL(f);

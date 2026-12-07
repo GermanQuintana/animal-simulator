@@ -3,6 +3,16 @@
    sigma variable (agudeza + estría visual) -> composición (split, ventana de Snell). */
 (function () {
   'use strict';
+  /* Tipo de archivo, con la extensión como respaldo cuando el móvil no lo indica. */
+  (window.WAIRUA = window.WAIRUA || {}).fileKind = function (file) {
+    const t = file.type || '';
+    if (t.startsWith('image/')) return 'image';
+    if (t.startsWith('video/')) return 'video';
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (/^(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/.test(ext)) return 'image';
+    if (/^(mp4|m4v|mov|webm|3gp|mkv)$/.test(ext)) return 'video';
+    return t ? 'other' : 'image';
+  };
 
   const VERT = `
     attribute vec2 a_pos;
@@ -309,15 +319,29 @@
         this.heat.forEach(f => { gl.deleteFramebuffer(f.fb); gl.deleteTexture(f.tex); });
         this.heat = [this._fbo(w, h), this._fbo(w, h)];
       }
+      /* Las fotos de móvil (12 a 200 Mpx) superan el tamaño máximo de textura de muchas
+         GPU Android (4096 px): la imagen se reduce primero en un canvas al tamaño de trabajo. */
+      if (k < 1) {
+        this.scaler = this.scaler || document.createElement('canvas');
+        this.scaler.width = w; this.scaler.height = h;
+        this.scalerCtx = this.scaler.getContext('2d');
+        this.scalerCtx.imageSmoothingQuality = 'high';
+      }
+      this.scaled = k < 1;
       this.upload();
     }
     upload() {
       const gl = this.gl;
       if (!this.source) return;
+      let src = this.source;
+      if (this.scaled) {
+        try { this.scalerCtx.drawImage(this.source, 0, 0, this.w, this.h); src = this.scaler; }
+        catch (e) { console.warn('[WAIRUA] no se pudo reducir la fuente', e); }
+      }
       gl.bindTexture(gl.TEXTURE_2D, this.src);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       try {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, this.source);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
       } catch (e) { console.warn('[WAIRUA] no se pudo leer la fuente', e); }
     }
     _draw(target) {

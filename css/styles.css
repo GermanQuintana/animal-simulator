@@ -702,3 +702,6 @@ html.paged .ctrl-group { gap: var(--s-3); padding-top: var(--s-3); }
   .lang-switch { margin-left: 10px; }
   .lang-switch button { padding: 6px 9px; }
 }
+@media (max-width: 360px) {
+  .brand-product { display: none; }
+}
