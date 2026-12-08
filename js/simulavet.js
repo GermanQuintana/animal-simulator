@@ -154,18 +154,19 @@
     engine.render(sick, { light: st.light, sceneDeg: 16, depth: 3, split: st.sense === 'vista' ? st.split : 0, left: base });
   }
   function useSource(el) {
-    engine.setSource(el, 1400);
+    engine.setSource(el, W.workSize(1400));
     $('vetStage').style.setProperty('--ar', (canvas.width / canvas.height).toFixed(4));
     draw();
   }
   W.loadSample(W.SAMPLES.find(s => s.id === 'garden')).then(useSource);
   $('vetFile').addEventListener('change', e => {
     const f = e.target.files && e.target.files[0];
+    W.markPicking(false);
+    e.target.value = '';
     if (!f || W.fileKind(f) !== 'image') return;
-    const img = new Image();
-    img.onload = () => { useSource(img); URL.revokeObjectURL(img.src); };
-    img.src = URL.createObjectURL(f);
+    W.readPhoto(f, W.workSize(1400)).then(useSource).catch(() => {});
   });
+  $('vetFile').addEventListener('click', () => W.markPicking(true));
 
   // línea de comparación
   const handle = $('vetSplit'), stageEl = $('vetStage');

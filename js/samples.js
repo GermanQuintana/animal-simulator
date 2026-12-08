@@ -26,3 +26,41 @@ WAIRUA.loadSample = function (sample) {
     img.src = src;
   });
 };
+
+/* Abre una foto del usuario ya reducida al tamaño de trabajo.
+   En móviles Android las fotos de 50 a 200 Mpx ocupan cientos de MB al
+   descomprimirse; createImageBitmap con redimensionado lo evita. */
+WAIRUA.readPhoto = function (file, maxSide) {
+  const viaImg = () => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('decode'));
+    img.src = URL.createObjectURL(file);
+  });
+  if (!window.createImageBitmap) return viaImg();
+  return createImageBitmap(file, { imageOrientation: 'from-image' })
+    .then(full => {
+      const k = Math.min(1, maxSide / Math.max(full.width, full.height));
+      if (k >= 1) return full;
+      const w = Math.round(full.width * k), h = Math.round(full.height * k);
+      return createImageBitmap(full, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' })
+        .then(small => { full.close(); return small; });
+    })
+    .catch(viaImg);
+};
+
+/* Tamaño de trabajo: menor en móviles para no agotar la memoria del navegador. */
+WAIRUA.workSize = function (desktop) {
+  return matchMedia('(max-width: 900px)').matches ? Math.round(desktop * 0.75) : desktop;
+};
+
+/* Si el navegador del móvil descarta la página mientras está abierta la galería,
+   al volver se recarga sola. Se marca en el historial (no se guarda nada en el
+   dispositivo) para poder explicarlo en vez de no hacer nada. */
+WAIRUA.markPicking = function (on) {
+  try { history.replaceState(Object.assign({}, history.state, { wairuaPicking: on ? Date.now() : 0 }), ''); } catch (e) {}
+};
+WAIRUA.reloadedWhilePicking = function () {
+  const t = history.state && history.state.wairuaPicking;
+  return !!t && Date.now() - t < 10 * 60 * 1000;
+};

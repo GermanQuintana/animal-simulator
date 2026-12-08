@@ -60,7 +60,7 @@
     if (state.video && state.video !== el) { state.video.pause(); }
     state.video = el instanceof HTMLVideoElement ? el : null;
     state.sourceName = name || 'imagen';
-    engine.setSource(el, 1600);
+    engine.setSource(el, W.workSize(1600));
     engine.clearHeat();
     smell.resize(canvas.width, canvas.height);
     stage.style.setProperty('--ar', (canvas.width / canvas.height).toFixed(4));
@@ -102,16 +102,26 @@
       }, { once: true });
       v.addEventListener('ended', () => stopRecording());
     } else if (kind === 'image') {
-      const img = new Image();
-      img.onload = () => useSource(img, base);
-      img.onerror = () => { $('exportNote').textContent = 'No se pudo abrir esa foto. Si es HEIC, prueba a enviarla como JPG.'; };
-      img.src = url;
+      URL.revokeObjectURL(url);
+      upStatus('Abriendo la foto…');
+      W.readPhoto(file, W.workSize(1600))
+        .then(src => { useSource(src, base); upStatus(''); })
+        .catch(() => upStatus('No se pudo abrir esa foto. Si es HEIC, prueba a enviarla como JPG.', true));
     } else {
-      $('exportNote').textContent = 'Ese archivo no es una imagen ni un vídeo. Prueba con JPG, PNG, WEBP, MP4 o WEBM.';
+      upStatus('Ese archivo no es una imagen ni un vídeo. Prueba con JPG, PNG, WEBP, MP4 o WEBM.', true);
     }
     samplesEl.querySelectorAll('.sample').forEach(x => x.classList.remove('is-active'));
   }
-  $('fileInput').addEventListener('change', e => loadFile(e.target.files[0]));
+  function upStatus(msg, err) {
+    const el = $('uploadStatus'); if (!el) return;
+    el.textContent = msg; el.hidden = !msg; el.classList.toggle('is-error', !!err);
+  }
+  $('fileInput').addEventListener('click', () => W.markPicking(true));
+  $('fileInput').addEventListener('change', e => { W.markPicking(false); loadFile(e.target.files[0]); e.target.value = ''; });
+  if (W.reloadedWhilePicking()) {
+    W.markPicking(false);
+    upStatus('Tu navegador recargó la página mientras elegías la foto, normalmente por falta de memoria. Cierra otras pestañas y vuelve a intentarlo.', true);
+  }
 
   const drop = $('drop');
   ['dragenter', 'dragover'].forEach(t => stage.addEventListener(t, e => { e.preventDefault(); drop.hidden = false; }));

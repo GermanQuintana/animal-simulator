@@ -705,3 +705,5 @@ html.paged .ctrl-group { gap: var(--s-3); padding-top: var(--s-3); }
 @media (max-width: 360px) {
   .brand-product { display: none; }
 }
+.upload-status { flex-basis: 100%; margin: 0; font-size: 14px; color: var(--ash); }
+.upload-status.is-error { color: #ffb4a8; }
