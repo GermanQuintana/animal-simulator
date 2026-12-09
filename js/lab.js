@@ -104,9 +104,9 @@
     } else if (kind === 'image') {
       URL.revokeObjectURL(url);
       upStatus('Abriendo la foto…');
-      W.readPhoto(file, W.workSize(1600))
+      W.readPhoto(file, W.workSize(1600), upStatus)
         .then(src => { useSource(src, base); upStatus(''); })
-        .catch(() => upStatus('No se pudo abrir esa foto. Si es HEIC, prueba a enviarla como JPG.', true));
+        .catch(() => upStatus('No se pudo abrir esa foto. Prueba con otra o envíala como JPG.', true));
     } else {
       upStatus('Ese archivo no es una imagen ni un vídeo. Prueba con JPG, PNG, WEBP, MP4 o WEBM.', true);
     }

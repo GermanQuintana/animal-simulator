@@ -30,23 +30,54 @@ WAIRUA.loadSample = function (sample) {
 /* Abre una foto del usuario ya reducida al tamaño de trabajo.
    En móviles Android las fotos de 50 a 200 Mpx ocupan cientos de MB al
    descomprimirse; createImageBitmap con redimensionado lo evita. */
-WAIRUA.readPhoto = function (file, maxSide) {
+WAIRUA.readPhoto = function (file, maxSide, onStatus) {
+  const shrink = full => {
+    const k = Math.min(1, maxSide / Math.max(full.width, full.height));
+    if (k >= 1) return full;
+    const w = Math.round(full.width * k), h = Math.round(full.height * k);
+    return createImageBitmap(full, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' })
+      .then(small => { if (full.close) full.close(); return small; });
+  };
   const viaImg = () => new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error('decode'));
     img.src = URL.createObjectURL(file);
   });
-  if (!window.createImageBitmap) return viaImg();
-  return createImageBitmap(file, { imageOrientation: 'from-image' })
-    .then(full => {
-      const k = Math.min(1, maxSide / Math.max(full.width, full.height));
-      if (k >= 1) return full;
-      const w = Math.round(full.width * k), h = Math.round(full.height * k);
-      return createImageBitmap(full, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' })
-        .then(small => { full.close(); return small; });
-    })
-    .catch(viaImg);
+  const native = window.createImageBitmap
+    ? () => createImageBitmap(file, { imageOrientation: 'from-image' }).then(shrink).catch(viaImg)
+    : viaImg;
+  /* Muchos móviles (Samsung, iPhone) guardan en HEIC. Safari lo abre; Chrome y
+     Brave en Android no: entonces se convierte en el navegador con libheif. */
+  const viaHeic = () => {
+    if (onStatus) onStatus('Convirtiendo la foto HEIC…');
+    return WAIRUA.loadHeic()
+      .then(HeicTo => HeicTo({ blob: file, type: 'bitmap' }))
+      .then(shrink);
+  };
+  return native().catch(err => WAIRUA.isHeif(file).then(h => h ? viaHeic() : Promise.reject(err)));
+};
+
+/* Reconoce HEIC/HEIF por su cabecera (caja ftyp), aunque el archivo no diga su tipo. */
+WAIRUA.isHeif = function (file) {
+  if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) return Promise.resolve(true);
+  return file.slice(0, 16).arrayBuffer().then(buf => {
+    const t = String.fromCharCode.apply(null, new Uint8Array(buf));
+    return t.slice(4, 8) === 'ftyp' && /^(heic|heix|hevc|hevx|heim|heis|hevm|hevs|mif1|msf1|avif)$/.test(t.slice(8, 12));
+  }).catch(() => false);
+};
+
+WAIRUA.loadHeic = function () {
+  if (window.HeicTo) return Promise.resolve(window.HeicTo);
+  if (WAIRUA._heicP) return WAIRUA._heicP;
+  WAIRUA._heicP = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'assets/vendor/heic-to/heic-to.js?v=1.6.7';
+    s.onload = () => window.HeicTo ? resolve(window.HeicTo) : reject(new Error('heic'));
+    s.onerror = () => { WAIRUA._heicP = null; reject(new Error('heic')); };
+    document.head.appendChild(s);
+  });
+  return WAIRUA._heicP;
 };
 
 /* Tamaño de trabajo: menor en móviles para no agotar la memoria del navegador. */
